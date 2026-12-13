@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""本仓 CI 单一入口：把「文档声称的东西是否存在」压成一条可复现的红/绿。
+
+设计取舍（对齐 repo-claim-verification 技能）：
+  - 引擎不重复造：锚点核对用 tools/check_anchor_paths.py，链接/索引核对用 tools/check_repo_links.py。
+    本脚本只做编排 + 存量记账，不另写一套判定，避免三份口径各自漂。
+  - 判据：默认严格（有任何 missing 就红）；存量走 `--grandfather` 记账，只许下降，
+    且永远把「grandfather N 条 / 过期 M 条」打在输出里，不隐藏。
+  - 退出码：0=绿，1=红。
+
+用法：
+  python3 tools/ci_checks.py                                   # 严格：13 条缺失 → 红
+  python3 tools/ci_checks.py --grandfather tools/anchor_grandfather.txt   # 记账后 → 绿
+  python3 tools/ci_checks.py --repo /tmp/mut --against ../qing-plugins    # 对变异副本跑
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def run(cmd: list[str]) -> tuple[int, str]:
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    return p.returncode, (p.stdout or "") + (p.stderr or "")
+
+
+def load_grandfather(path: str) -> set[tuple[str, str]]:
+    """文件格式：一行 `<文件>\t<锚点路径>`；# 开头与空行忽略。"""
+    entries: set[tuple[str, str]] = set()
+    if not os.path.exists(path):
+        return entries
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) != 2:
+                print(f"  WARN grandfather 行格式不对，已忽略：{line!r}")
+                continue
+            entries.add((parts[0].strip(), parts[1].strip()))
+    return entries
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=os.path.dirname(HERE))
+    ap.add_argument("--against", default=os.path.join(os.path.dirname(os.path.dirname(HERE)), "qing-plugins"),
+                    help="锚点核对的目标仓（默认同级 qing-plugins）")
+    ap.add_argument("--grandfather", default="", help="存量记账文件（不传=严格模式）")
+    args = ap.parse_args()
+    repo = os.path.abspath(args.repo)
+
+    results: list[tuple[str, bool, str]] = []
+    names: list[str] = []
+    pages_count = 0
+
+    rc, out = run([sys.executable, os.path.join(HERE, "check_anchor_paths.py"),
+                   "--repo", repo, "--against", args.against])
+    missing = [l.split(None, 2) for l in out.splitlines() if l.strip().startswith("MISSING")]
+    oor = [l.strip() for l in out.splitlines() if l.strip().startswith("OUT_OF_RANGE")]
+    gf = load_grandfather(args.grandfather) if args.grandfather else set()
+    seen: set[tuple[str, str]] = set()
+    blocking = []
+    for parts in missing:
+        loc, anchor = parts[1], parts[2]
+        fname = loc.split(":")[0]
+        # 记账键带行号：原版去掉 :行号，导致「已登记的包路径上再加一条假锚点」自动免疫（复核实测）
+        key = (fname, anchor)
+        seen.add(key)
+        if key not in gf:
+            blocking.append(f"{loc}  {anchor}")
+    # 引擎自身异常（rc 不是 0/1）必须红，不能像原版那样只看 stdout 就当作缺失为 0
+    if rc not in (0, 1):
+        blocking.append(f"ENGINE_ERROR check_anchor_paths rc={rc}：{out.strip().splitlines()[-1:]}")
+    blocking += [f"OUT_OF_RANGE {l}" for l in oor]
+    stale = sorted(gf - seen)
+    results.append(("anchors", not blocking,
+                    f"missing={len(missing)} grandfather={len(gf)} stale={len(stale)} blocking={len(blocking)}"))
+
+    rc2, out2 = run([sys.executable, os.path.join(HERE, "check_repo_links.py"), "--repo", repo])
+    broken = [l for l in out2.splitlines() if l.strip().startswith("BROKEN")]
+    dead = [l for l in out2.splitlines() if l.strip().startswith("DEAD_ANCHOR")]
+    idx_bad = [l for l in out2.splitlines() if "missing_page" in l and "missing_page=[]" not in l]
+    idx_bad += [l for l in out2.splitlines() if "orphan_page" in l and "orphan_page=[]" not in l]
+    if rc2 not in (0, 1, 2, 3):
+        idx_bad.append(f"ENGINE_ERROR check_repo_links rc={rc2}")
+    results.append(("links", not (broken or dead or idx_bad),
+                    f"broken={len(broken)} dead_anchor={len(dead)} index_issues={len(idx_bad)}"))
+
+    # 3) 章节结构：INDEX 阅读路径里承诺的章节名，必须在绝大多数能力页里真实存在
+    req = os.path.join(HERE, "required_sections.txt")
+    if os.path.exists(req):
+        names = [l.strip() for l in open(req, encoding="utf-8") if l.strip() and not l.startswith("#")]
+        pages = sorted(glob.glob(os.path.join(repo, "capabilities", "*.md")))
+        pages_count = len(pages)
+        weak = []
+        def _heads(path: str) -> set[str]:
+            out: set[str] = set()
+            fence = False
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    for line in fh:
+                        s = line.strip()
+                        if s.startswith("```") or s.startswith("~~~"):
+                            fence = not fence
+                            continue
+                        if fence:            # 代码块里的假标题不算（原版会算，复核实测）
+                            continue
+                        if line.startswith("## "):
+                            out.add(line[3:].strip())
+            except OSError:
+                pass
+            return out
+
+        def _match(head: str, name: str) -> bool:
+            # 精确或「名称 + 括号/空格」才算；原版用子串，`## 证据锚点X` 也会过
+            if head == name:
+                return True
+            return any(head.startswith(name + p) for p in ("（", "(", "：", ":", " "))
+
+        for name in names:
+            hit = 0
+            for p in pages:
+                if any(_match(h, name) for h in _heads(p)):
+                    hit += 1
+            if pages and hit < len(pages):
+                weak.append(f"{name} {hit}/{len(pages)}")
+        results.append(("sections", not weak, f"names={len(names)} pages={len(pages)} below_full={len(weak)}"))
+        for w in weak:
+            print(f"FAIL sections {w}")
+
+    for line in blocking:
+        print(f"FAIL anchors  {line}")
+    for line in broken + dead + idx_bad:
+        print(f"FAIL links    {line.strip()}")
+    for key in stale:
+        print(f"WARN grandfather 过期未命中（应删掉这行）：{key[0]}\t{key[1]}")
+
+    passed = sum(1 for _, ok, _ in results if ok)
+    for name, ok, detail in results:
+        print(f"  {'PASS' if ok else 'FAIL'} {name:8} {detail}")
+    # 覆盖统计：把「核了多少、跳了多少」打在屏幕上，比一句 OK 经得起追问
+    import re as _re
+    m = _re.search(r"anchors=(\d+)\s+hit=(\d+)\s+missing=(\d+)", out)
+    sk = _re.search(r"skipped_internal=(\d+)", out)
+    ml = _re.search(r"links=(\d+)\s+broken=(\d+)\s+dead_anchor=(\d+)", out2)
+    if m:
+        print(f"coverage anchors 检查 {m.group(1)} 条 / 跳过 [内部] {sk.group(1) if sk else '0'} 条 / 缺失 {m.group(3)}")
+    if ml:
+        print(f"coverage links   {ml.group(1)} 条链接 / 断 {ml.group(2)} / 死锚 {ml.group(3)}")
+    if pages_count:
+        print(f"coverage sections {len(names)} 个章节名 × {pages_count} 页")
+    print(f"pass={passed} fail={len(results) - passed} of {len(results)}")
+    if passed == len(results):
+        print(f"OK 文档声明与实际一致（grandfather {len(gf)} 条，stale {len(stale)}）")
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

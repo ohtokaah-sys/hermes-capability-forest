@@ -1,0 +1,4 @@
+data/
+*.yaml
+__pycache__/
+*.pyc
