@@ -3,6 +3,12 @@
 > **脱敏声明（Desensitization notice）**：本仓是公开子集。可识别细节——家庭场景、客户行业、内网地址、模型与厂商型号、金额账目——已替换为类别描述，**能力条目一条未删**；每页顶部写明该页替换了什么。
 > **`[内部]` 标记**：证据锚点若属私有部署，写成 `[内部] 路径:行号（私有部署，不公开核验）`——保留结构，不指向可访问路径。凡是没有 `[内部]` 的路径，都可以在本仓或 `qing-plugins` 里直接核对。
 > **English**: this repository is a desensitized public subset. Identities, client industries, internal addresses and model names are replaced by categories; the capability set itself is not trimmed. Anchors marked `[内部]` belong to a private deployment and are not publicly verifiable.
+>
+> **公开边界（四段式 · 与公共口径一致）**
+> **公开**：46 条能力的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。
+> **不公开**：私有部署的源码与配置、凭据、家庭与客户场景的可识别细节、内网地址与模型/厂商型号、金额账目。
+> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节）、`make anchors`（对照 `qing-plugins` 核对 6 条非内部锚点）、`make citations`（核对 `../pd-repo` 的引用登记）三条命令可复跑。
+> **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的 33 页只做过敏感词机械扫描，未逐页人读。
 
 ## 这是什么
 
@@ -19,7 +25,7 @@
 
 - 只想看有哪些能力：读 [INDEX.md](INDEX.md)，46 条按 9 个簇分组。
 - 想抄设计：先看每页的 **pattern** 与 **失败模式** 两节，再决定要不要看证据。
-- 想验证：带 `[内部]` 的跳过（`packages/…` 13 条 + 工作区路径 `<workspace>/…` 17 条，均属私有部署，不公开核验；计数口径=带 `[内部]` 的证据锚点、按出现次数计，能力页内 `<workspace>` 共出现 18 处，另 1 处为正文提及、不计锚点）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
+- 想验证：带 `[内部]` 的跳过（锚点核对会验的只有两类：`packages/…` 13 条 + 工作区路径 `<workspace>/…` 17 条；另 `skills/`、`scripts/`、`cron/` 等路径的 `[内部]` 锚点同属私有部署，本仓不做路径核对。计数口径=按出现次数计，能力页内 `<workspace>` 共出现 18 处，另 1 处为正文提及、不计锚点）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
   复跑前置：锚点核对需要同级克隆 `qing-plugins`（克隆布局不同用 `make ci QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对、需要同级克隆 `pd-repo`（用 `make citations PD_REPO=/path/to/pd-repo`）。缺目录时两条命令都直接 FAIL 并 exit 1，不会静默跳过。
 
 ## 公开集与签字
