@@ -52,6 +52,8 @@ def main() -> int:
     ap.add_argument("--repo", default=os.path.dirname(HERE))
     ap.add_argument("--against", default=os.path.join(os.path.dirname(os.path.dirname(HERE)), "qing-plugins"),
                     help="锚点核对的目标仓（默认同级 qing-plugins）")
+    ap.add_argument("--skip-anchors", action="store_true",
+                    help="跳过跨仓锚点核对（单独克隆本仓、无同级 qing-plugins 时用；链接/章节仍全跑）")
     ap.add_argument("--grandfather", default="", help="存量记账文件（不传=严格模式）")
     args = ap.parse_args()
     repo = os.path.abspath(args.repo)
@@ -60,8 +62,12 @@ def main() -> int:
     names: list[str] = []
     pages_count = 0
 
-    rc, out = run([sys.executable, os.path.join(HERE, "check_anchor_paths.py"),
-                   "--repo", repo, "--against", args.against])
+    if args.skip_anchors:
+        results.append(("anchors", True, "SKIPPED（无同级 qing-plugins；链接/章节照常核对）"))
+        rc, out = 0, ""
+    else:
+        rc, out = run([sys.executable, os.path.join(HERE, "check_anchor_paths.py"),
+                       "--repo", repo, "--against", args.against])
     missing = [l.split(None, 2) for l in out.splitlines() if l.strip().startswith("MISSING")]
     oor = [l.strip() for l in out.splitlines() if l.strip().startswith("OUT_OF_RANGE")]
     gf = load_grandfather(args.grandfather) if args.grandfather else set()

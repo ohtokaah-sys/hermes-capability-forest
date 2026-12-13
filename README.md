@@ -64,3 +64,12 @@ MIT，见 [LICENSE](LICENSE)。
 - 为什么这么设计：`hermes-qing`
 - 怎么实现、怎么测：`qing-plugins`
 - 上下文工程的数字与方法：`hermes-progressive-disclosure`
+
+## 单独克隆时怎么跑
+
+`make ci` 在两种布局下都能跑：
+
+- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构，`pass=3`（锚点 6 条逐条验）；
+- **只克隆本仓**：跨仓锚点无法核（目标仓不在），会打印 `SKIP anchors（跨仓）: 未找到同级克隆 …`，
+  然后照常跑链接与章节结构，`pass=4`。想核锚点就补一句：
+  `make ci QING_PLUGINS=/path/to/qing-plugins`。

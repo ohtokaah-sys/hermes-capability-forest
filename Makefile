@@ -13,11 +13,13 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 ci:
-	@test -d "$(QING_PLUGINS)" || { \
-		echo "FAIL ci: 找不到锚点目标仓 $(QING_PLUGINS)"; \
-		echo "  锚点核对需要同级克隆 qing-plugins；克隆布局不同请用：make ci QING_PLUGINS=/path/to/qing-plugins"; \
-		exit 1; }
-	python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt
+	@if [ -d "$(QING_PLUGINS)" ]; then \
+		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
+	else \
+		echo "SKIP anchors（跨仓）: 未找到同级克隆 $(QING_PLUGINS)"; \
+		echo "  ⇒ 本仓内检查（链接/章节结构）照常执行；锚点核对需同级 qing-plugins，或用 QING_PLUGINS=/path 指定。"; \
+		python3 tools/ci_checks.py --against . --skip-anchors --grandfather tools/anchor_grandfather.txt; \
+	fi
 
 # 严格模式：任何缺失即红，不看记账表
 strict:
