@@ -19,7 +19,7 @@
 
 - 只想看有哪些能力：读 [INDEX.md](INDEX.md)，46 条按 9 个簇分组。
 - 想抄设计：先看每页的 **pattern** 与 **失败模式** 两节，再决定要不要看证据。
-- 想验证：带 `[内部]` 的跳过（`packages/…` 13 条 + 工作区路径 `<workspace>/…` 17 条，均属私有部署，不公开核验；计数口径=带 `[内部]` 的证据锚点、按出现次数计，全文 `<workspace>` 共 18 处，另 1 处为正文提及、不计锚点）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
+- 想验证：带 `[内部]` 的跳过（`packages/…` 13 条 + 工作区路径 `<workspace>/…` 17 条，均属私有部署，不公开核验；计数口径=带 `[内部]` 的证据锚点、按出现次数计，能力页内 `<workspace>` 共出现 18 处，另 1 处为正文提及、不计锚点）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
   复跑前置：锚点核对需要同级克隆 `qing-plugins`（克隆布局不同用 `make ci QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对、需要同级克隆 `pd-repo`（用 `make citations PD_REPO=/path/to/pd-repo`）。缺目录时两条命令都直接 FAIL 并 exit 1，不会静默跳过。
 
 ## 公开集与签字
