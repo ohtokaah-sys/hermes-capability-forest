@@ -25,7 +25,7 @@
 
 - 只想看有哪些能力：读 [INDEX.md](INDEX.md)，46 条按 9 个簇分组。
 - 想抄设计：先看每页的 **pattern** 与 **失败模式** 两节，再决定要不要看证据。
-- 想验证：带 `[内部]` 的跳过（锚点核对会验的只有两类：`packages/…` 13 条 + 工作区路径 `<workspace>/…` 17 条；另 `skills/`、`scripts/`、`cron/` 等路径的 `[内部]` 锚点同属私有部署，本仓不做路径核对。计数口径=按出现次数计，能力页内 `<workspace>` 共出现 18 处，另 1 处为正文提及、不计锚点）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
+- 想验证：带 `[内部]` 的跳过——`make anchors` 的回显就是口径（`anchors=6 hit=6 missing=0 skipped_internal=13`：`packages/…` 锚点里 13 条带 `[内部]` 跳过、6 条逐条核存在性与行号范围）；工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（`<workspace>` 子串共出现 18 处，其中 1 处不是反引号锚点，不计）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
   复跑前置：锚点核对需要同级克隆 `qing-plugins`（克隆布局不同用 `make ci QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对、需要同级克隆 `pd-repo`（用 `make citations PD_REPO=/path/to/pd-repo`）。缺目录时两条命令都直接 FAIL 并 exit 1，不会静默跳过。
 
 ## 公开集与签字
