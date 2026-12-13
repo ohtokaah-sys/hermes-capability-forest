@@ -7,7 +7,7 @@
 > **公开边界（四段式 · 与公共口径一致）**
 > **公开**：46 条能力的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。
 > **不公开**：私有部署的源码与配置、凭据、家庭与客户场景的可识别细节、内网地址与模型/厂商型号、金额账目。
-> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节）、`make anchors`（对照 `qing-plugins` 核对 6 条非内部锚点）、`make citations`（核对 `../pd-repo` 的引用登记）三条命令可复跑。
+> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节）、`make anchors`（对照 `qing-plugins` 核对 6 条非内部锚点）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
 > **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的 33 页只做过敏感词机械扫描，未逐页人读。
 
 ## 这是什么
@@ -25,8 +25,14 @@
 
 - 只想看有哪些能力：读 [INDEX.md](INDEX.md)，46 条按 9 个簇分组。
 - 想抄设计：先看每页的 **pattern** 与 **失败模式** 两节，再决定要不要看证据。
-- 想验证：带 `[内部]` 的跳过——`make anchors` 的回显就是口径（`anchors=6 hit=6 missing=0 skipped_internal=13`：`packages/…` 锚点里 13 条带 `[内部]` 跳过、6 条逐条核存在性与行号范围）；工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（`<workspace>` 子串共出现 18 处，其中 1 处不是反引号锚点，不计）；不带标记的 `packages/…` 锚点共 6 条，全部能在 `qing-plugins` 的对应包里找到（`make ci` 一条命令可复跑；单跑锚点用 `make anchors`）。
-  复跑前置：锚点核对需要同级克隆 `qing-plugins`（克隆布局不同用 `make ci QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对、需要同级克隆 `pd-repo`（用 `make citations PD_REPO=/path/to/pd-repo`）。缺目录时两条命令都直接 FAIL 并 exit 1，不会静默跳过。
+- 想验证：带 `[内部]` 的跳过。`make anchors` 的回显就是口径，现在是
+  `anchors=6  hit=6  missing=0  out_of_range=0  skipped_internal=13  content_checked=1  content_warn=0  content_skipped=2`，
+  三个数分开读、**不要加总**：
+  - `anchors=6`：不带 `[内部]` 且以 `packages/` 开头的锚点 6 条，逐条验「目标文件存在 + 行号在文件行数内」，全部能在 `qing-plugins` 对应包里找到；
+  - `skipped_internal=13`：带 `[内部]` 的 `packages/…` 锚点 13 条，跳过不核（**不是** 13+6=19 条都验过）；
+  - `content_checked / content_warn / content_skipped`：其中带 `:N` 的 3 条另做「内容锚」——同一行括号里写的代码符号（如 `_is_enabled()`）须在目标行 ±2 行内出现，否则打 `WARN_CONTENT`（只警告、不判红，避免同一符号写在相邻段时误伤）；同行没写符号的计 `content_skipped`，**不算通过**。
+  - 工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（`<workspace>` 子串共出现 18 处，其中 1 处不是反引号锚点，不计）。
+  复跑前置：`make anchors` 需同级克隆 `qing-plugins`（布局不同用 `make anchors QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对，需同级有 `hermes-progressive-disclosure` 的克隆——默认先按公开仓名 `../hermes-progressive-disclosure` 找，找不到再兼容本地旧副本名 `../pd-repo`，两者都没有才报错；目录名两者都不是时用 `make citations PD_REPO=/path/to/hermes-progressive-disclosure`。缺目录时两条命令都直接 FAIL + exit 1 并给出 clone 提示，不抛 traceback、不静默跳过。
 
 ## 公开集与签字
 

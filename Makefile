@@ -3,11 +3,13 @@
 # 依赖：python3（stdlib），无第三方包。
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
-#   PD_REPO       引用锚点核对的目标仓（默认 ../pd-repo）
+#   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
 .PHONY: ci strict anchors links citations
 
 QING_PLUGINS ?= ../qing-plugins
-PD_REPO ?= ../pd-repo
+# PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
+# 命令行走 PD_REPO=/path 时优先生效（make 命令行变量优先于这里的赋值）。
+PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-progressive-disclosure || echo ../pd-repo)
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 ci:
@@ -36,11 +38,17 @@ anchors:
 links:
 	python3 tools/check_repo_links.py
 
-# pd-repo 的引用锚点核对（跨仓调用）。单独目标，不进 `make ci`：
+# hermes-progressive-disclosure 的引用锚点核对（跨仓调用）。单独目标，不进 `make ci`：
 # 森林仓单独克隆时 ci 仍能跑仓内三项；citations 需要另一份仓，缺了就给明确 FAIL。
+# 注意：默认按公开仓名找同级目录；本地工作副本若叫别的名字（例如 pd-repo），用 PD_REPO= 覆盖。
 citations:
+	@test -d "$(PD_REPO)" || { \
+		echo "FAIL citations: 找不到目录 $(PD_REPO)"; \
+		echo "  引用锚点核对需要同级克隆 hermes-progressive-disclosure（git clone https://github.com/ohtokaah-sys/hermes-progressive-disclosure）"; \
+		echo "  默认先找 ../hermes-progressive-disclosure、其次兼容本地别名 ../pd-repo（两个都不存在就落到这条错误）；布局或目录名不同，用：make citations PD_REPO=/path/to/hermes-progressive-disclosure"; \
+		exit 1; }
 	@test -f "$(PD_REPO)/tools/check_citations.py" || { \
-		echo "FAIL citations: 找不到 $(PD_REPO)/tools/check_citations.py"; \
-		echo "  引用锚点核对需要同级克隆 pd-repo；克隆布局不同请用：make citations PD_REPO=/path/to/pd-repo"; \
+		echo "FAIL citations: $(PD_REPO) 里没有 tools/check_citations.py，不像目标仓"; \
+		echo "  请确认 PD_REPO 指向 hermes-progressive-disclosure 的克隆根（默认 ../hermes-progressive-disclosure）"; \
 		exit 1; }
 	python3 "$(PD_REPO)/tools/check_citations.py" --repo "$(PD_REPO)"

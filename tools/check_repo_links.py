@@ -12,7 +12,7 @@
 
 用法：
   python3 tools/check_repo_links.py                # 检查本仓
-  python3 tools/check_repo_links.py --repo ../pd-repo
+  python3 tools/check_repo_links.py --repo ../hermes-progressive-disclosure   # 查另一个仓（本地副本若叫 pd-repo，写实际路径即可）
 """
 from __future__ import annotations
 

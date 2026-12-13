@@ -7,7 +7,10 @@
   - 只取反引号包裹的锚点，且该锚点所在行不含 [内部]（更严格：只认紧挨着这条锚点的 [内部] 标记）
   - 去掉 `:行号` / `:起-止` 尾巴后判存在性；带行号的锚点再做一次范围校验：
     `:N` 要求目标文件行数 ≥ N，`:N-M` 要求行数 ≥ M，越界记为 OUT_OF_RANGE 并计入失败
-  - 行号只校验「在文件行数范围内」，不校验该行内容是否真是锚点描述的那段（做不到，也没打算做）
+  - 行号窗口 = `:N` → [N-2, N+2]，`:N-M` → [N-2, M+2]（夹到文件首尾）
+  - 内容锚（WARN，不判红）：同一行里锚点之外的代码符号反引号（如 `_is_enabled()`）就是「被声称的关键词」；
+    窗口里一个都找不到 → WARN_CONTENT；窗口全空也 WARN。同行没有符号可提 → 计入 content_skipped（不猜、不报喜）
+  - 内容锚只报警不判红：同一符号可能写在相邻段、或符号本身是概念名而非代码名，判红会误伤
   - 排除 `packages/…`（省略号占位）这类模板文本
 
 用法：
@@ -26,9 +29,34 @@ import sys
 ANCHOR_RE = re.compile(r"`([^`]+)`")
 LINE_SUFFIX_RE = re.compile(r":\d+(-\d+)?$")
 SKIP_TOKENS = ("packages/…", "…")
+SYMBOL_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
+# 这些词写进反引号也不是「代码符号」，当关键词会天天误报
+STOP_SYMBOLS = {"true", "false", "none", "null", "make", "python3", "json", "yaml"}
 
 
 SKIPPED = {"internal": 0}
+
+
+def claimed_symbols(line: str, anchor_start: int, anchor_end: int):
+    """同一行、锚点之外的代码符号反引号 = 这条锚点声称的东西（如 `_is_enabled()` / `kanban_create`）。"""
+    out = []
+    for m in ANCHOR_RE.finditer(line):
+        if m.start() >= anchor_start and m.end() <= anchor_end:
+            continue
+        tok = m.group(1).strip().rstrip("()")
+        if not tok or "/" in tok or "…" in tok or " " in tok:
+            continue
+        if not SYMBOL_RE.fullmatch(tok) or tok.lower() in STOP_SYMBOLS:
+            continue
+        out.append(tok)
+    return out[:3]
+
+
+def window_text(lines, lo: int, hi: int) -> str:
+    """行号窗口：±2 行，夹到文件首尾（1-indexed）。"""
+    lo = max(1, lo - 2)
+    hi = min(len(lines), hi + 2)
+    return "\n".join(lines[lo - 1:hi])
 
 
 def iter_anchors(cap_dir: str):
@@ -51,7 +79,7 @@ def iter_anchors(cap_dir: str):
                         if "packages/" in tok:   # 只统计本检查器管的那类锚点
                             SKIPPED["internal"] += 1
                         continue
-                    yield name, lineno, tok
+                    yield name, lineno, tok, claimed_symbols(line, m.start(), m.end())
 
 
 def main() -> int:
@@ -68,9 +96,11 @@ def main() -> int:
         return 2
 
     total = hit = 0
+    content_checked = content_skipped = 0
     missing = []
     out_of_range = []
-    for name, lineno, tok in iter_anchors(cap_dir):
+    content_warn = []
+    for name, lineno, tok, syms in iter_anchors(cap_dir):
         if not tok.startswith(args.prefix):
             continue
         total += 1
@@ -91,15 +121,36 @@ def main() -> int:
             if lo < 1 or hi > n_lines:
                 out_of_range.append((name, lineno, tok, n_lines))
                 continue
+            # 内容锚：行号在范围内 ≠ 那几行真写着声称的东西（原版只验范围，指到无关行照样 hit）
+            try:
+                with open(full, encoding="utf-8", errors="ignore") as fh:
+                    lines = fh.read().splitlines()
+            except OSError:
+                lines = []
+            chunk = window_text(lines, lo, hi)
+            if not chunk.strip():
+                content_checked += 1
+                content_warn.append((name, lineno, tok, "行号窗口内没有文本（指到空行/文件尾）"))
+            elif syms:
+                content_checked += 1
+                if not any(s in chunk for s in syms):
+                    content_warn.append((name, lineno, tok, f"窗口内未见 {'/'.join(syms)}"))
+            else:
+                content_skipped += 1
         hit += 1
 
     print(f"repo={args.repo}")
     print(f"against={args.against}")
-    print(f"prefix={args.prefix}  anchors={total}  hit={hit}  missing={len(missing)}  out_of_range={len(out_of_range)}  skipped_internal={SKIPPED['internal']}")
+    print(f"prefix={args.prefix}  anchors={total}  hit={hit}  missing={len(missing)}  out_of_range={len(out_of_range)}  skipped_internal={SKIPPED['internal']}"
+          f"  content_checked={content_checked}  content_warn={len(content_warn)}  content_skipped={content_skipped}")
     for name, lineno, tok in missing:
         print(f"  MISSING {name}:{lineno}  {tok}")
     for name, lineno, tok, n in out_of_range:
         print(f"  OUT_OF_RANGE {name}:{lineno}  {tok}（目标文件只有 {n} 行）")
+    for name, lineno, tok, why in content_warn:
+        print(f"  WARN_CONTENT {name}:{lineno}  {tok}（{why}）")
+    if total == 0:
+        print("  WARN anchors=0：本轮没有可核对的锚点（全部被 [内部] 或模板占位滤掉）——这一项绿不代表已核对")
     return 0 if not (missing or out_of_range) else 1
 
 
