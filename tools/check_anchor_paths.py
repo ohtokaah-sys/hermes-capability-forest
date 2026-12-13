@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""检查 capabilities/*.md 里不带 [内部] 的路径锚点在目标仓里是否存在。
+"""检查 capabilities/*.md 里不带 [内部] 的路径锚点：目标仓里有没有这个文件，行号落没落在文件行数内。
 
-用途：防止「能力条目声称已落地，但公开仓里没有那个文件」。
+用途：防止「能力条目声称已落地，但公开仓里没有那个文件」，以及「文件在、行号是编的」。
 口径：
   - 只扫 capabilities/*.md
-  - 只取反引号包裹的锚点，且该锚点所在行不含 [内部]
-  - 去掉 `:行号` / `:起-止` 尾巴后判存在性
+  - 只取反引号包裹的锚点，且该锚点所在行不含 [内部]（更严格：只认紧挨着这条锚点的 [内部] 标记）
+  - 去掉 `:行号` / `:起-止` 尾巴后判存在性；带行号的锚点再做一次范围校验：
+    `:N` 要求目标文件行数 ≥ N，`:N-M` 要求行数 ≥ M，越界记为 OUT_OF_RANGE 并计入失败
+  - 行号只校验「在文件行数范围内」，不校验该行内容是否真是锚点描述的那段（做不到，也没打算做）
   - 排除 `packages/…`（省略号占位）这类模板文本
 
 用法：
   python3 tools/check_anchor_paths.py --against ../qing-plugins
   python3 tools/check_anchor_paths.py --against ../qing-plugins --prefix packages/
-退出码：0=全部命中（或无可扫锚点），1=有缺失。
+  # 自测：把某个锚点改成 :99999 → 期望 OUT_OF_RANGE + rc=1；改回 → rc=0
+退出码：0=全部命中且行号在范围内（或无可扫锚点），1=有缺失或有行号越界，2=找不到 capabilities 目录。
 """
 from __future__ import annotations
 
