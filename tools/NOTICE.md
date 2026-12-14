@@ -13,6 +13,8 @@
   2. `DEFAULT_ROOTS`：来源的组内绝对路径 `["<内部 workspace 目录>"]` → `["."]`。
   3. `DEFAULT_THRESHOLDS`：来源的组内绝对路径 → 与本文件同目录的
      `quality_thresholds.json`（`os.path.join(os.path.dirname(os.path.abspath(__file__)), ...)`）。
+  4. 文件头第 4 行注释里的内部昵称 → 中性表述（`（2026-12-11 本仓维护口径，改动须过评审）`），
+     纯注释文字、不涉逻辑。
   除此之外**没有任何**逻辑改动：AST 度量、阈值读取、`--record` 拒收上调的口径全部原样保留。
 - **许可**：**无法确认许可**。来源文件没有版权声明头，旁边没有 LICENSE/COPYING，
   也不是来自可查证许可的公开仓库。因此这里**不主张 MIT 或任何其他许可**；

@@ -82,7 +82,10 @@ MIT，见 [LICENSE](LICENSE)。
   git clone <qing-plugins 远端> ../qing-plugins     # 或者不 clone，直接指路径
   make ci                                            # 期望 pass=3 fail=0 skip=0 of 3 checks
   make ci QING_PLUGINS=/path/to/qing-plugins         # 同上，路径不在同级时用
-  make anchors                                       # 逐条列锚点，回显 anchors=… hit=… missing=…
+  make anchors                                       # 逐条列锚点，回显 anchors=6 hit=6 missing=0
+  make anchors QING_PLUGINS=/path/to/qing-plugins    # 只要锚点这一项、且目标仓不在同级时用（实测同上一行）
   ```
 
   `anchors=` 这组数字只由 `make anchors` 打印，`make ci` 不打印它（`make ci > out.txt; grep -n 'anchors=' out.txt` 无匹配即为准）。
+  单独克隆、又没有同级 `qing-plugins` 时，裸 `make anchors` 会直接 FAIL（回显 `FAIL anchors: 找不到锚点目标仓 ../qing-plugins` + `make: *** [Makefile:54: anchors] Error 1`，命令 RC=2，2026-12-15 实测），
+  它**不给 pass、也不冒充通过**——这就是为什么 `make ci` 在那种布局下把这一项记成 SKIP 而不是 pass。
