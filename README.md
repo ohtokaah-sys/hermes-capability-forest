@@ -4,11 +4,11 @@
 > **`[内部]` 标记**：证据锚点若属私有部署，写成 `[内部] 路径:行号（私有部署，不公开核验）`——保留结构，不指向可访问路径。凡是没有 `[内部]` 的路径，都可以在本仓或 `qing-plugins` 里直接核对。
 > **English**: this repository is a desensitized public subset. Identities, client industries, internal addresses and model names are replaced by categories; the capability set itself is not trimmed. Anchors marked `[内部]` belong to a private deployment and are not publicly verifiable.
 >
-> **公开边界（四段式 · 与公共口径一致）**
-> **公开**：46 条能力的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。
+> **公开边界（四段式 · 与相邻仓口径分别核验，不宣称「一致」）**
+> **公开**：全部能力页的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。**页数不手抄**：以 `ls capabilities/*.md | wc -l` 为准。
 > **不公开**：私有部署的源码与配置、凭据、家庭与客户场景的可识别细节、内网地址与模型/厂商型号、金额账目。
-> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节）、`make anchors`（对照 `qing-plugins` 核对 6 条非内部锚点）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
-> **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的 33 页只做过敏感词机械扫描，未逐页人读。
+> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节）、`make anchors`（对照 `qing-plugins` 核对非内部锚点，条数以回显 `anchors=` 为准）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
+> **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的页面只做过敏感词机械扫描、未逐页人读（页数以 INDEX.md 签字表的「机械」行计，见「公开集与签字」）。
 
 ## 这是什么
 
@@ -23,15 +23,15 @@
 
 ## 怎么读
 
-- 只想看有哪些能力：读 [INDEX.md](INDEX.md)，46 条按 9 个簇分组。
+- 只想看有哪些能力：读 [INDEX.md](INDEX.md)，能力页按簇分组（页数与簇数以该文件的表格为准，不在本 README 手抄）。
 - 想抄设计：先看每页的 **pattern** 与 **失败模式** 两节，再决定要不要看证据。
-- 想验证：带 `[内部]` 的跳过。`make anchors` 的回显就是口径，现在是
+- 想验证：带 `[内部]` 的跳过。`make anchors` 的回显就是口径——**下列数值只是当前回显，页面/锚点增删后以命令末行为准**：
   `anchors=6  hit=6  missing=0  out_of_range=0  skipped_internal=13  content_checked=1  content_warn=0  content_skipped=2`，
   三个数分开读、**不要加总**：
   - `anchors=6`：不带 `[内部]` 且以 `packages/` 开头的锚点 6 条，逐条验「目标文件存在 + 行号在文件行数内」，全部能在 `qing-plugins` 对应包里找到；
   - `skipped_internal=13`：带 `[内部]` 的 `packages/…` 锚点 13 条，跳过不核（**不是** 13+6=19 条都验过）；
   - `content_checked / content_warn / content_skipped`：其中带 `:N` 的 3 条另做「内容锚」——同一行括号里写的代码符号（如 `_is_enabled()`）须在目标行 ±2 行内出现，否则打 `WARN_CONTENT`（只警告、不判红，避免同一符号写在相邻段时误伤）；同行没写符号的计 `content_skipped`，**不算通过**。
-  - 工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（`<workspace>` 子串共出现 18 处，其中 1 处不是反引号锚点，不计）。
+  - 工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（复算：`grep -o '<workspace>' capabilities/*.md | wc -l` 得 18，减去 1 处非反引号锚点得 17；那 1 处可用 `grep -n '<workspace>' capabilities/*.md | grep -v '\[内部\]'` 定位）。
   复跑前置：`make anchors` 需同级克隆 `qing-plugins`（布局不同用 `make anchors QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对，需同级有 `hermes-progressive-disclosure` 的克隆——默认先按公开仓名 `../hermes-progressive-disclosure` 找，找不到再兼容本地旧副本名 `../pd-repo`，两者都没有才报错；目录名两者都不是时用 `make citations PD_REPO=/path/to/hermes-progressive-disclosure`。缺目录时两条命令都直接 FAIL + exit 1 并给出 clone 提示，不抛 traceback、不静默跳过。
 
 ## 公开集与签字
@@ -43,7 +43,9 @@
 | 机械扫描 CLEAN（未逐页人读） | 33 |
 | 合计公开 | 46 |
 
-签字门槛（缺一不放行）：`public.ok` + `public.signed` + 阅人 + 阅人日期 + 正文无敏感词（或已带脱敏说明）。含家庭/客户/内网词的 13 页逐页人读；其余 33 页机械扫描 CLEAN 后放行，索引里逐条标 `人签/机械`，两者不混。
+计数口径（**可复跑，数字随页面增删而变，以命令回显为准**）：页总数 `ls capabilities/*.md | wc -l`；人签/机械按 INDEX.md 表格行计（`grep -cE '\| 人签 \|' INDEX.md` 含 1 行汇总表，实际页数 = 该数 − 1；机械同理）；深度点求和 `awk -F'|' '/CM-[0-9][0-9]/{gsub(/ /,"",$4);split($4,a,"/");l+=a[1];t+=a[2]} END{print "landed="l" total="t" missing="t-l}' INDEX.md`。本表数值为 2026-12-13 回显，与命令冲突时以命令为准。
+
+签字门槛（缺一不放行）：`public.ok` + `public.signed` + 阅人 + 阅人日期 + 正文无敏感词（或已带脱敏说明）。含家庭/客户/内网词的页面逐页人读；其余页面机械扫描 CLEAN 后放行——两类各多少页看上面的签字表（不在此重复手抄），索引里逐条标 `人签/机械`，两者不混。
 
 ## 每个月会变
 
@@ -51,8 +53,8 @@
 
 ## 边界
 
-- 46 条能力是**能力清单的子集**，不是全部；另有 558 个组件没有被任何能力页覆盖，属已知缺口。
-- 深度点 387 条，367 已落地、20 未实现——未实现的列在每页 status 里，不隐藏。
+- 本仓能力页是**能力清单的子集**（页数看上表，以命令为准），不是全部；另有 558 个组件没有被任何能力页覆盖，属已知缺口（该数取自重生成前的私有源，公开仓内无法复算：**脱敏后不可复现**）。
+- 深度点总数、已落地数与未实现数由 INDEX.md 表格两列求和（命令见「公开集与签字」节；当前回显 landed=367 total=387 missing=20，以命令为准）——未实现的列在每页 status 里，不隐藏。
 - 多数能力绑定 Hermes 运行时，页面里逐条写了替换点。
 
 ## 许可
@@ -65,11 +67,13 @@ MIT，见 [LICENSE](LICENSE)。
 - 怎么实现、怎么测：`qing-plugins`
 - 上下文工程的数字与方法：`hermes-progressive-disclosure`
 
+**跨仓口径（不做「一致」声明）**：`wide_except` 口径只在 `qing-plugins` 的 `make ci` 里执法（权威＝`except_reason`：带 `# reason:` 的宽 except 允许；外部 `quality_selfcheck` 要求 0，取舍见其 `KNOWN_LIMITS.md` KL-01）。本仓的 `tools/*.py` 未接该门禁（`grep -rn 'wide_except' . --include='*.py'` 当前 0 行）。两仓差异逐次核验、不写死数字：`make anchors`（对照 `qing-plugins`，回显 `anchors=…`）、`make ci`（本仓锚点/链接/章节，回显 `pass=…`）、`make citations`（对照同级 `hermes-progressive-disclosure` 的引用登记）。
+
 ## 单独克隆时怎么跑
 
 `make ci` 在两种布局下都能跑：
 
-- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构，`pass=3`（锚点 6 条逐条验）；
+- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构，`pass=3`（末行 `pass=` 为口径；非内部锚点逐条验，条数以回显 `anchors=` 为准）；
 - **只克隆本仓**：跨仓锚点无法核（目标仓不在），会打印 `SKIP anchors（跨仓）: 未找到同级克隆 …`，
-  然后照常跑链接与章节结构，`pass=4`。想核锚点就补一句：
+  然后照常跑链接与章节结构（末行 `pass=` 为口径，当前回显 `pass=4`）。想核锚点就补一句：
   `make ci QING_PLUGINS=/path/to/qing-plugins`。
