@@ -1,0 +1,471 @@
+{
+  "_note": "键为仓内相对路径（不写本机绝对路径，避免隐私泄露）。共享工具 quality_selfcheck 按绝对路径查基线，因此本文件的逐文件条目在 B5 里不参与匹配——B5 靠硬阈值判红绿；逐文件「只降不升」由 tests/test_quality_baseline.py 在 make test 里按相对键真比对。数字全部由本脚本测量产出，禁手改。",
+  "debt_totals": {
+    "files": 8,
+    "violations": 0,
+    "wide_except_handlers": 0
+  },
+  "files": {
+    "tests/_synth.py": {
+      "file_lines": 77,
+      "funcs": {
+        "lines": {
+          "ccn": 1,
+          "length": 3,
+          "nesting": 0
+        },
+        "make_index": {
+          "ccn": 2,
+          "length": 8,
+          "nesting": 1
+        },
+        "make_repo": {
+          "ccn": 2,
+          "length": 10,
+          "nesting": 1
+        },
+        "make_target": {
+          "ccn": 2,
+          "length": 5,
+          "nesting": 1
+        },
+        "page_text": {
+          "ccn": 5,
+          "length": 13,
+          "nesting": 1
+        },
+        "write": {
+          "ccn": 3,
+          "length": 6,
+          "nesting": 1
+        }
+      },
+      "wide_except": 0
+    },
+    "tests/test_checkers.py": {
+      "file_lines": 133,
+      "funcs": {
+        "AnchorPathsTest.test_internal_marks_are_skipped_and_counted": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "AnchorPathsTest.test_line_number_beyond_file_is_red": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "AnchorPathsTest.test_missing_capabilities_dir_is_not_a_pass": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "AnchorPathsTest.test_missing_target_file_is_red": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "AnchorPathsTest.test_normal_repo_is_green": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "RepoLinksTest.test_broken_link_is_red": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "RepoLinksTest.test_dead_anchor_is_red": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "RepoLinksTest.test_index_count_vs_real_files_is_red": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "RepoLinksTest.test_missing_repo_is_not_a_silent_pass": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "RepoLinksTest.test_normal_repo_is_green": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "TempCase.assertHumaneFailure": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
+        "TempCase.setUp": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "TempCase.tearDown": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "run_tool": {
+          "ccn": 3,
+          "length": 5,
+          "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
+    "tests/test_quality_baseline.py": {
+      "file_lines": 95,
+      "funcs": {
+        "QualityBaselineTest.gen": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "QualityBaselineTest.load": {
+          "ccn": 2,
+          "length": 5,
+          "nesting": 1
+        },
+        "QualityBaselineTest.setUp": {
+          "ccn": 2,
+          "length": 6,
+          "nesting": 1
+        },
+        "QualityBaselineTest.tearDown": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "QualityBaselineTest.test_check_catches_new_debt": {
+          "ccn": 2,
+          "length": 9,
+          "nesting": 1
+        },
+        "QualityBaselineTest.test_check_passes_on_clean_tree": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "QualityBaselineTest.test_keys_are_repo_relative_and_exist": {
+          "ccn": 2,
+          "length": 10,
+          "nesting": 1
+        },
+        "QualityBaselineTest.test_measured_debt_is_zero_and_matches_disk": {
+          "ccn": 4,
+          "length": 13,
+          "nesting": 3
+        },
+        "_copy_repo": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "_run": {
+          "ccn": 3,
+          "length": 3,
+          "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
+    "tests/test_skip_accounting.py": {
+      "file_lines": 115,
+      "funcs": {
+        "EngineGuardTest.test_engine_error_is_red_with_human_message": {
+          "ccn": 4,
+          "length": 12,
+          "nesting": 1
+        },
+        "SkipAccountingTest.run_ci": {
+          "ccn": 3,
+          "length": 5,
+          "nesting": 0
+        },
+        "SkipAccountingTest.setUp": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "SkipAccountingTest.tearDown": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "SkipAccountingTest.test_broken_link_is_red_regardless_of_grandfather": {
+          "ccn": 1,
+          "length": 9,
+          "nesting": 0
+        },
+        "SkipAccountingTest.test_grandfather_entry_turns_missing_green_but_is_reported": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "SkipAccountingTest.test_skip_takes_one_row_and_never_counts_as_pass": {
+          "ccn": 1,
+          "length": 11,
+          "nesting": 0
+        },
+        "SkipAccountingTest.test_stale_grandfather_entry_is_warned": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "SkipAccountingTest.test_unlisted_missing_is_red": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "SkipAccountingTest.write_gf": {
+          "ccn": 3,
+          "length": 5,
+          "nesting": 2
+        }
+      },
+      "wide_except": 0
+    },
+    "tools/check_anchor_paths.py": {
+      "file_lines": 190,
+      "funcs": {
+        "_check_one": {
+          "ccn": 10,
+          "length": 27,
+          "nesting": 4
+        },
+        "_content_verdict": {
+          "ccn": 3,
+          "length": 8,
+          "nesting": 1
+        },
+        "_is_internal": {
+          "ccn": 2,
+          "length": 8,
+          "nesting": 1
+        },
+        "_line_anchors": {
+          "ccn": 6,
+          "length": 10,
+          "nesting": 3
+        },
+        "_read_target": {
+          "ccn": 3,
+          "length": 8,
+          "nesting": 2
+        },
+        "_report": {
+          "ccn": 5,
+          "length": 12,
+          "nesting": 1
+        },
+        "claimed_symbols": {
+          "ccn": 10,
+          "length": 13,
+          "nesting": 2
+        },
+        "iter_anchors": {
+          "ccn": 5,
+          "length": 8,
+          "nesting": 3
+        },
+        "main": {
+          "ccn": 3,
+          "length": 18,
+          "nesting": 1
+        },
+        "scan": {
+          "ccn": 3,
+          "length": 9,
+          "nesting": 2
+        },
+        "window_text": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
+    "tools/check_repo_links.py": {
+      "file_lines": 155,
+      "funcs": {
+        "_headings": {
+          "ccn": 5,
+          "length": 11,
+          "nesting": 4
+        },
+        "_iter_links": {
+          "ccn": 5,
+          "length": 10,
+          "nesting": 3
+        },
+        "_norm": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "_report_index": {
+          "ccn": 2,
+          "length": 10,
+          "nesting": 1
+        },
+        "_report_links": {
+          "ccn": 3,
+          "length": 6,
+          "nesting": 1
+        },
+        "_verdict": {
+          "ccn": 7,
+          "length": 13,
+          "nesting": 1
+        },
+        "check_index": {
+          "ccn": 5,
+          "length": 12,
+          "nesting": 1
+        },
+        "check_links": {
+          "ccn": 7,
+          "length": 19,
+          "nesting": 4
+        },
+        "main": {
+          "ccn": 5,
+          "length": 23,
+          "nesting": 1
+        }
+      },
+      "wide_except": 0
+    },
+    "tools/ci_checks.py": {
+      "file_lines": 217,
+      "funcs": {
+        "_anchor_blocking": {
+          "ccn": 4,
+          "length": 19,
+          "nesting": 2
+        },
+        "_finish": {
+          "ccn": 5,
+          "length": 18,
+          "nesting": 1
+        },
+        "_heads": {
+          "ccn": 8,
+          "length": 18,
+          "nesting": 4
+        },
+        "_match": {
+          "ccn": 2,
+          "length": 5,
+          "nesting": 1
+        },
+        "_print_coverage": {
+          "ccn": 4,
+          "length": 11,
+          "nesting": 1
+        },
+        "_print_failures": {
+          "ccn": 5,
+          "length": 9,
+          "nesting": 1
+        },
+        "check_anchors": {
+          "ccn": 2,
+          "length": 13,
+          "nesting": 1
+        },
+        "check_links": {
+          "ccn": 6,
+          "length": 11,
+          "nesting": 1
+        },
+        "check_sections": {
+          "ccn": 6,
+          "length": 15,
+          "nesting": 2
+        },
+        "load_grandfather": {
+          "ccn": 7,
+          "length": 16,
+          "nesting": 3
+        },
+        "main": {
+          "ccn": 3,
+          "length": 25,
+          "nesting": 1
+        },
+        "run": {
+          "ccn": 3,
+          "length": 3,
+          "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
+    "tools/gen_quality_baseline.py": {
+      "file_lines": 156,
+      "funcs": {
+        "drift_file": {
+          "ccn": 6,
+          "length": 15,
+          "nesting": 2
+        },
+        "drift_lines": {
+          "ccn": 6,
+          "length": 17,
+          "nesting": 2
+        },
+        "import_tool": {
+          "ccn": 3,
+          "length": 8,
+          "nesting": 1
+        },
+        "main": {
+          "ccn": 6,
+          "length": 19,
+          "nesting": 1
+        },
+        "measure": {
+          "ccn": 3,
+          "length": 29,
+          "nesting": 1
+        },
+        "tool_path": {
+          "ccn": 2,
+          "length": 2,
+          "nesting": 0
+        },
+        "write_body": {
+          "ccn": 2,
+          "length": 8,
+          "nesting": 1
+        }
+      },
+      "wide_except": 0
+    }
+  },
+  "meta": {
+    "limits": {
+      "ccn": 15,
+      "length": 80,
+      "nesting": 4
+    },
+    "max_file_lines": 600,
+    "quality_selfcheck": "quality_selfcheck.py",
+    "recorded_at": "2026-12-14T19:19:00+08:00",
+    "thresholds": "quality_thresholds.json",
+    "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
+    "tool": "tools/gen_quality_baseline.py"
+  },
+  "roots": [
+    "tools",
+    "tests"
+  ],
+  "schema": "quality_selfcheck/baseline-relative-v1"
+}

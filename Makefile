@@ -4,7 +4,7 @@
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
 #   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
-.PHONY: ci strict anchors links citations selftest
+.PHONY: ci strict anchors links citations selftest test baseline baseline-check
 
 QING_PLUGINS ?= ../qing-plugins
 # PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
@@ -12,8 +12,8 @@ QING_PLUGINS ?= ../qing-plugins
 PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-progressive-disclosure || echo ../pd-repo)
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
-# 先跑 selftest：它证明「SKIP / 缺失 / 断链」三态的记账口径本身没坏，再谈仓库内容绿不绿。
-ci: selftest
+# 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
+ci: test
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -22,9 +22,21 @@ ci: selftest
 		python3 tools/ci_checks.py --against . --skip-anchors --grandfather tools/anchor_grandfather.txt; \
 	fi
 
+# 全套单测（标准库 unittest，无第三方依赖）：检查器契约 + 质量基线口径
+test:
+	python3 -m unittest discover -s tests -v
+
 # 记账口径的退化用例：一次 SKIP 只占一行、不计 pass、分母恒为 3；锚点缺失/断链必红
 selftest:
-	python3 tests/test_skip_accounting.py
+	python3 -m unittest discover -s tests -p 'test_skip_accounting.py' -v
+
+# 结构债基线：只由命令产出，不许手改（键=仓内相对路径，避免把本机路径带进公开仓）
+baseline:
+	python3 tools/gen_quality_baseline.py
+
+# 基线漂移：新增超限文件/函数只降不升，漂了就 exit 1
+baseline-check:
+	python3 tools/gen_quality_baseline.py --check
 
 # 严格模式：任何缺失即红，不看记账表
 strict:
