@@ -129,5 +129,23 @@ class RepoLinksTest(TempCase):
         self.assertHumaneFailure(out)
 
 
+class CIChecksFloorTest(TempCase):
+    """tools/ci_checks.py 的硬地板：被检查集合为空必须红，不许「无对象 → 0 处不一致 → PASS」。"""
+
+    def test_empty_capability_set_is_red(self):
+        os.makedirs(os.path.join(self.repo, "capabilities"))
+        _synth.write(os.path.join(self.repo, "INDEX.md"), "# 空索引\n")
+        rc, out = run_tool("ci_checks.py", "--repo", self.repo, "--against", self.repo)
+        self.assertNotEqual(rc, 0, out)                   # 曾经这里是 pass=3 fail=0 RC=0
+        self.assertIn("FLOOR", out)
+
+    def test_normal_repo_still_green(self):
+        _synth.make_repo(self.repo, {"CM-001": {"anchors": ["packages/a.py:2"]}})
+        _synth.make_target(self.target, {"packages/a.py": _synth.lines(10)})
+        rc, out = run_tool("ci_checks.py", "--repo", self.repo, "--against", self.target)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("pass=3 fail=0", out)
+
+
 if __name__ == "__main__":
     unittest.main()

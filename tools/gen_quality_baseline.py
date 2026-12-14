@@ -14,8 +14,14 @@
     python3 tools/gen_quality_baseline.py            # 重新测量并写盘
     python3 tools/gen_quality_baseline.py --check    # 只比对已提交基线，漂移即 exit 1
 环境变量：
-    QUALITY_SELFCHECK  共享质量工具路径（默认 ~/DSH_kaah/xq_monitor/xd_audit/quality_selfcheck.py）
+    QUALITY_SELFCHECK  覆盖质量工具路径（默认 tools/quality_selfcheck.py，随仓库分发；
+                       来源与改动点见 tools/NOTICE.md）
 退出码：0=写盘成功/无漂移；1=漂移；2=质量工具不可用（此时不写盘，避免写出空基线冒充绿）
+
+漂移判据（2026-12-14 收紧）：**与基线逐键严格相等**才叫「无漂移」——
+文件行数、每个函数的 length/nesting/ccn、裸 except 计数，任一上下变化都判红；
+键集也不同（基线有、仓里没有 / 仓里有、基线没有）判红；debt_totals 逐项严格相等。
+要合法改变数字 → 跑一次 `make baseline` 让它成为一次可见的提交，而不是让闸门静默跟着走。
 """
 from __future__ import annotations
 
@@ -23,28 +29,35 @@ import argparse
 import importlib.util
 import json
 import os
+import sys
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "quality_baseline.json")
 TOOL_ENV = "QUALITY_SELFCHECK"
-DEFAULT_TOOL = os.path.expanduser("~/DSH_kaah/xq_monitor/xd_audit/quality_selfcheck.py")
+DEFAULT_TOOL = os.path.join(HERE, "quality_selfcheck.py")
 ROOTS = ("tools", "tests")          # 本仓定制代码 + 测试；两处都要跟硬阈值同一条线
 FUNC_KEYS = ("length", "nesting", "ccn")
 SCHEMA = "quality_selfcheck/baseline-relative-v1"
 NOTE = (
-    "键为仓内相对路径（不写本机绝对路径，避免隐私泄露）。共享工具 quality_selfcheck 按绝对路径查基线，"
-    "因此本文件的逐文件条目在 B5 里不参与匹配——B5 靠硬阈值判红绿；逐文件「只降不升」由 "
-    "tests/test_quality_baseline.py 在 make test 里按相对键真比对。数字全部由本脚本测量产出，禁手改。"
+    "键为仓内相对路径（不写本机绝对路径，避免隐私泄露）。质量工具 tools/quality_selfcheck.py 随仓库分发"
+    "（来源见 tools/NOTICE.md）；逐文件逐键严格比对：任一指标上下变化、键集差异、总量不等都判红，"
+    "由 tools/gen_quality_baseline.py --check 在 make ci 里跑。数字全部由本脚本测量产出，禁手改。"
 )
 
 
+def die(message: str, code: int = 2) -> "SystemExit":
+    """工具/输入不可用：只打一行原因，不吐 traceback，退出码显式。"""
+    print(f"FAIL {message}", file=sys.stderr)
+    return SystemExit(code)
+
+
 def import_tool(path: str):
-    """按路径加载共享质量工具（不装包、不复制代码，避免两份口径漂）。"""
-    spec = importlib.util.spec_from_file_location("quality_selfcheck_shared", path)
+    """按路径加载质量工具（同一份代码本仓内可达，干净 clone 不依赖本机目录）。"""
+    spec = importlib.util.spec_from_file_location("quality_selfcheck_vendored", path)
     if spec is None or spec.loader is None:
-        raise SystemExit(f"FAIL 质量工具无法加载：{path}")
+        raise die(f"质量工具无法加载：{path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -58,12 +71,12 @@ def measure() -> dict:
     """扫 tools/ 与 tests/，返回相对键的基线体（含实测 totals 与 meta）。"""
     tool = tool_path()
     if not os.path.isfile(tool):
-        raise SystemExit(f"FAIL 质量工具不可用：{tool}（用 {TOOL_ENV} 指定路径）")
+        raise die(f"质量工具不可用：{tool}（默认应为 tools/quality_selfcheck.py；可用 {TOOL_ENV} 覆盖）")
     qs = import_tool(tool)
     qs.load_thresholds(qs.DEFAULT_THRESHOLDS)
     roots = [os.path.join(ROOT, name) for name in ROOTS if os.path.isdir(os.path.join(ROOT, name))]
     if not roots:
-        raise SystemExit("FAIL tools/ 与 tests/ 都不存在，无从测量")
+        raise die("tools/ 与 tests/ 都不存在，无从测量")
     current = qs.scan(roots, qs.DEFAULT_EXCLUDES)
     files = {os.path.relpath(abs_path, ROOT).replace(os.sep, "/"): data
              for abs_path, data in current["files"].items()}
@@ -96,38 +109,50 @@ def write_body(body: dict) -> None:
 
 
 def drift_file(rel: str, data: dict, old: dict) -> list[str]:
-    """单文件对基线的漂移：文件行数、函数三指标、裸 except 只降不升。"""
+    """单文件对基线：文件行数、每个函数三指标、裸 except —— 逐键严格相等，任一变化都判红。"""
     out = []
-    if data["file_lines"] > old.get("file_lines", 0):
+    if data["file_lines"] != old.get("file_lines"):
         out.append(f"DRIFT {rel}: file_lines {old.get('file_lines')}->{data['file_lines']}")
     old_funcs = old.get("funcs") or {}
-    for name, func in data["funcs"].items():
-        base = old_funcs.get(name)
+    now_funcs = data["funcs"]
+    for name in sorted(set(old_funcs) | set(now_funcs)):
+        base, now = old_funcs.get(name), now_funcs.get(name)
         if base is None:
-            continue
-        out += [f"DRIFT {rel}: func_{key}[{name}] {base.get(key)}->{func[key]}"
-                for key in FUNC_KEYS if func[key] > base.get(key, 0)]
-    if data["wide_except"] > old.get("wide_except", 0):
+            out.append(f"DRIFT {rel}: 新增函数 [{name}] 不在基线（改完跑 make baseline 记账）")
+        elif now is None:
+            out.append(f"DRIFT {rel}: 基线里的函数 [{name}] 实测不存在（删/改名也要 make baseline）")
+        else:
+            out += [f"DRIFT {rel}: {key}[{name}] {base.get(key)}->{now[key]}"
+                    for key in FUNC_KEYS if now[key] != base.get(key)]
+    if data["wide_except"] != old.get("wide_except"):
         out.append(f"DRIFT {rel}: wide_except {old.get('wide_except')}->{data['wide_except']}")
     return out
 
 
 def drift_lines(body: dict, base: dict) -> list[str]:
-    """当前实测 vs 已提交基线：返回漂移明细（空 = 无漂移）。"""
+    """当前实测 vs 已提交基线：返回漂移明细（空 = 无漂移）。
+
+    严格相等口径：文件集合、逐文件指标、函数集合、debt_totals 全部不许有差异。
+    少一行、多一行、删函数、加函数、总量变化——统统要跑一次 make baseline 记账。
+    """
     qs = import_tool(tool_path())
     base_files = base.get("files") or {}
+    now_files = body["files"]
     out: list[str] = []
-    for rel in sorted(body["files"]):
-        data = body["files"][rel]
+    for rel in sorted(now_files):
+        data = now_files[rel]
         old = base_files.get(rel)
         if old is None:
-            out += [f"DRIFT {rel}: 基线外新增文件已带债 {item}" for item in qs.new_debt(data)]
+            out.append(f"DRIFT {rel}: 基线里没有这个键（新文件要么 make baseline 记账，要么不进扫描根）")
+            out += [f"DRIFT {rel}: 新增文件已带债 {item}" for item in qs.new_debt(data)]
         else:
             out += drift_file(rel, data, old)
-    base_total = int((base.get("debt_totals") or {}).get("violations", -1))
-    now_total = int(body["debt_totals"]["violations"])
-    if 0 <= base_total < now_total:
-        out.append(f"DRIFT 总量 violations {base_total}->{now_total}（只降不升）")
+    for rel in sorted(set(base_files) - set(now_files)):
+        out.append(f"DRIFT {rel}: 基线有、实测没有（删/改名/移出扫描根都要 make baseline 同步）")
+    base_totals = base.get("debt_totals") or {}
+    for key, now_value in body["debt_totals"].items():
+        if base_totals.get(key) != now_value:
+            out.append(f"DRIFT 总量 {key} {base_totals.get(key)}->{now_value}（须严格相等）")
     return out
 
 

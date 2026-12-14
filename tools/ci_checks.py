@@ -24,6 +24,10 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# 硬地板：被检查集合为空时必须红，不许「无对象 → 0 处不一致 → PASS」。
+# 教训：capabilities/ 空 + 空 INDEX.md 曾让 pass=3 fail=0 RC=0，闸门成了装饰品。
+MIN_PAGES = 1
+MIN_ANCHORS = 1
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
@@ -88,6 +92,9 @@ def check_sections(repo: str):
         hit = sum(1 for p in pages if any(_match(h, name) for h in _heads(p)))
         if pages and hit < len(pages):
             weak.append(f"{name} {hit}/{len(pages)}")
+    if len(pages) < MIN_PAGES:
+        weak.append(f"FLOOR 能力页 {len(pages)} 个 < 硬地板 {MIN_PAGES}："
+                    f"没有可检查的对象，章节检查不作任何断言，不许算 PASS")
     row = ("sections", "FAIL" if weak else "PASS",
            f"names={len(names)} pages={len(pages)} below_full={len(weak)}")
     return row, weak, names, len(pages)
@@ -136,6 +143,14 @@ def check_anchors(repo: str, against: str, gf: set[tuple[str, str]], skip_anchor
     rc, out = run([sys.executable, os.path.join(HERE, "check_anchor_paths.py"),
                    "--repo", repo, "--against", against])
     blocking, stale = _anchor_blocking(out, rc, gf)
+    if rc in (0, 1):
+        # 硬地板：0 条锚点 = 没核任何东西，不许落 PASS（引擎异常已由 _anchor_blocking 报红）
+        m = re.search(r"anchors=(\d+)", out)
+        if m is None:
+            blocking.append("FLOOR anchors 计数读不到（引擎输出没有 anchors=N，不许当 0 处不一致）")
+        elif int(m.group(1)) < MIN_ANCHORS:
+            blocking.append(f"FLOOR 锚点 {m.group(1)} 条 < 硬地板 {MIN_ANCHORS}："
+                            f"整仓没有可核的锚点，锚点检查不作任何断言")
     n_missing = sum(1 for l in out.splitlines() if l.strip().startswith("MISSING"))
     row = ("anchors", "FAIL" if blocking else "PASS",
            f"missing={n_missing} grandfather={len(gf)} stale={len(stale)} blocking={len(blocking)}")

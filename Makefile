@@ -13,7 +13,7 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 # 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
-ci: test
+ci: test baseline-check
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -27,14 +27,17 @@ test:
 	python3 -m unittest discover -s tests -v
 
 # 记账口径的退化用例：一次 SKIP 只占一行、不计 pass、分母恒为 3；锚点缺失/断链必红
+# + 三个检查器的绿/红/缺目标三态（含空能力集必须红）——判定引擎坏了要在这里先红。
 selftest:
 	python3 -m unittest discover -s tests -p 'test_skip_accounting.py' -v
+	python3 -m unittest discover -s tests -p 'test_checkers.py' -v
 
 # 结构债基线：只由命令产出，不许手改（键=仓内相对路径，避免把本机路径带进公开仓）
 baseline:
 	python3 tools/gen_quality_baseline.py
 
-# 基线漂移：新增超限文件/函数只降不升，漂了就 exit 1
+# 基线漂移：与已提交基线逐键严格相等才算绿；任一指标上下变化/键集差异/总量不等都 exit 1
+# （要合法改数字 → 跑一次 make baseline，让它成为一次可见提交）
 baseline-check:
 	python3 tools/gen_quality_baseline.py --check
 
