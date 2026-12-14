@@ -9,9 +9,10 @@
   - 退出码：0=绿，1=红。
 
 用法：
-  python3 tools/ci_checks.py                                   # 严格：13 条缺失 → 红
+  python3 tools/ci_checks.py                                   # 严格：有任何 missing → 红（条数以末行 summary 为准）
   python3 tools/ci_checks.py --grandfather tools/anchor_grandfather.txt   # 记账后 → 绿
   python3 tools/ci_checks.py --repo /tmp/mut --against ../qing-plugins    # 对变异副本跑
+  python3 tools/ci_checks.py --skip-anchors                    # 单独克隆：anchors 行显式 SKIP，不计 pass
 """
 from __future__ import annotations
 
@@ -58,36 +59,41 @@ def main() -> int:
     args = ap.parse_args()
     repo = os.path.abspath(args.repo)
 
-    results: list[tuple[str, bool, str]] = []
+    results: list[tuple[str, str, str]] = []   # (name, status, detail)，status ∈ {PASS, FAIL, SKIP}
     names: list[str] = []
     pages_count = 0
+    gf = load_grandfather(args.grandfather) if args.grandfather else set()
+    stale: list[tuple[str, str]] = []
+    blocking: list[str] = []
+    missing: list[list[str]] = []
+    out = ""   # 只有锚点真跑过才有覆盖行；SKIP 时保持空，避免「missing=0」被当成核过
 
+    # 一次只产生一行 anchors 结果：原版 SKIP 时先 append 一行 PASS、又落进下面的
+    # 解析块再 append 一行「missing=0」，一次 SKIP 被算成两个 PASS，分母从 3 变 4。
     if args.skip_anchors:
-        results.append(("anchors", True, "SKIPPED（无同级 qing-plugins；链接/章节照常核对）"))
-        rc, out = 0, ""
+        results.append(("anchors", "SKIP",
+                        "未跑：没有同级 qing-plugins（--skip-anchors）。SKIP 不计通过，也没有 missing 可报"))
     else:
         rc, out = run([sys.executable, os.path.join(HERE, "check_anchor_paths.py"),
                        "--repo", repo, "--against", args.against])
-    missing = [l.split(None, 2) for l in out.splitlines() if l.strip().startswith("MISSING")]
-    oor = [l.strip() for l in out.splitlines() if l.strip().startswith("OUT_OF_RANGE")]
-    gf = load_grandfather(args.grandfather) if args.grandfather else set()
-    seen: set[tuple[str, str]] = set()
-    blocking = []
-    for parts in missing:
-        loc, anchor = parts[1], parts[2]
-        fname = loc.split(":")[0]
-        # 记账键带行号：原版去掉 :行号，导致「已登记的包路径上再加一条假锚点」自动免疫（复核实测）
-        key = (fname, anchor)
-        seen.add(key)
-        if key not in gf:
-            blocking.append(f"{loc}  {anchor}")
-    # 引擎自身异常（rc 不是 0/1）必须红，不能像原版那样只看 stdout 就当作缺失为 0
-    if rc not in (0, 1):
-        blocking.append(f"ENGINE_ERROR check_anchor_paths rc={rc}：{out.strip().splitlines()[-1:]}")
-    blocking += [f"OUT_OF_RANGE {l}" for l in oor]
-    stale = sorted(gf - seen)
-    results.append(("anchors", not blocking,
-                    f"missing={len(missing)} grandfather={len(gf)} stale={len(stale)} blocking={len(blocking)}"))
+        missing = [l.split(None, 2) for l in out.splitlines() if l.strip().startswith("MISSING")]
+        oor = [l.strip() for l in out.splitlines() if l.strip().startswith("OUT_OF_RANGE")]
+        seen: set[tuple[str, str]] = set()
+        for parts in missing:
+            loc, anchor = parts[1], parts[2]
+            fname = loc.split(":")[0]
+            # 记账键带行号：原版去掉 :行号，导致「已登记的包路径上再加一条假锚点」自动免疫（复核实测）
+            key = (fname, anchor)
+            seen.add(key)
+            if key not in gf:
+                blocking.append(f"{loc}  {anchor}")
+        # 引擎自身异常（rc 不是 0/1）必须红，不能像原版那样只看 stdout 就当作缺失为 0
+        if rc not in (0, 1):
+            blocking.append(f"ENGINE_ERROR check_anchor_paths rc={rc}：{out.strip().splitlines()[-1:]}")
+        blocking += [f"OUT_OF_RANGE {l}" for l in oor]
+        stale = sorted(gf - seen)
+        results.append(("anchors", "FAIL" if blocking else "PASS",
+                        f"missing={len(missing)} grandfather={len(gf)} stale={len(stale)} blocking={len(blocking)}"))
 
     rc2, out2 = run([sys.executable, os.path.join(HERE, "check_repo_links.py"), "--repo", repo])
     broken = [l for l in out2.splitlines() if l.strip().startswith("BROKEN")]
@@ -96,7 +102,7 @@ def main() -> int:
     idx_bad += [l for l in out2.splitlines() if "orphan_page" in l and "orphan_page=[]" not in l]
     if rc2 not in (0, 1, 2, 3):
         idx_bad.append(f"ENGINE_ERROR check_repo_links rc={rc2}")
-    results.append(("links", not (broken or dead or idx_bad),
+    results.append(("links", "FAIL" if (broken or dead or idx_bad) else "PASS",
                     f"broken={len(broken)} dead_anchor={len(dead)} index_issues={len(idx_bad)}"))
 
     # 3) 章节结构：INDEX 阅读路径里承诺的章节名，必须在绝大多数能力页里真实存在
@@ -137,7 +143,8 @@ def main() -> int:
                     hit += 1
             if pages and hit < len(pages):
                 weak.append(f"{name} {hit}/{len(pages)}")
-        results.append(("sections", not weak, f"names={len(names)} pages={len(pages)} below_full={len(weak)}"))
+        results.append(("sections", "FAIL" if weak else "PASS",
+                        f"names={len(names)} pages={len(pages)} below_full={len(weak)}"))
         for w in weak:
             print(f"FAIL sections {w}")
 
@@ -148,9 +155,11 @@ def main() -> int:
     for key in stale:
         print(f"WARN grandfather 过期未命中（应删掉这行）：{key[0]}\t{key[1]}")
 
-    passed = sum(1 for _, ok, _ in results if ok)
-    for name, ok, detail in results:
-        print(f"  {'PASS' if ok else 'FAIL'} {name:8} {detail}")
+    passed = sum(1 for _, st, _ in results if st == "PASS")
+    failed = sum(1 for _, st, _ in results if st == "FAIL")
+    skipped = sum(1 for _, st, _ in results if st == "SKIP")
+    for name, st, detail in results:
+        print(f"  {st:4} {name:8} {detail}")
     # 覆盖统计：把「核了多少、跳了多少」打在屏幕上，比一句 OK 经得起追问
     import re as _re
     m = _re.search(r"anchors=(\d+)\s+hit=(\d+)\s+missing=(\d+)", out)
@@ -162,9 +171,14 @@ def main() -> int:
         print(f"coverage links   {ml.group(1)} 条链接 / 断 {ml.group(2)} / 死锚 {ml.group(3)}")
     if pages_count:
         print(f"coverage sections {len(names)} 个章节名 × {pages_count} 页")
-    print(f"pass={passed} fail={len(results) - passed} of {len(results)}")
-    if passed == len(results):
+    print(f"pass={passed} fail={failed} skip={skipped} of {len(results)} checks")
+    if failed == 0 and skipped == 0:
         print(f"OK 文档声明与实际一致（grandfather {len(gf)} 条，stale {len(stale)}）")
+        return 0
+    if failed == 0:
+        # 降级绿：SKIP 必须自己占一行、并且不计入 pass，否则单独克隆下「一次 SKIP 两个 PASS」
+        skipped_names = [n for n, st, _ in results if st == "SKIP"]
+        print(f"OK 仓内检查通过；但 SKIP {skipped} 项未核：{skipped_names} —— 这些项对跨仓锚点不作任何断言")
         return 0
     return 1
 
