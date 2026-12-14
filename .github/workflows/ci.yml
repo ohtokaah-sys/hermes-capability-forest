@@ -1,0 +1,42 @@
+name: ci
+
+# 两条 job 分工：
+#   repo-checks        —— 单仓自足：没有同级 qing-plugins 也能跑，跨仓锚点显式 SKIP（可见，不计 pass）
+#   cross-repo-anchors —— 把 qing-plugins 检出到 ./qp，真跑锚点（strict：任何 missing 即红）
+# 之所以拆开：单仓克隆下 anchors 跑不了，不能让「跑不了」看起来像「跑过了」。
+on:
+  push:
+  pull_request:
+
+jobs:
+  repo-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 声明依赖（make / git / python / PyYAML）
+        run: |
+          make --version | head -1
+          git --version
+          python -V
+          python -m pip install --quiet pyyaml && python -c "import yaml; print('pyyaml', yaml.__version__)"
+      # 干净 runner 上没有 ../qing-plugins ⇒ ci_checks 的 anchors 行必须是 SKIP，summary 里 skip=1，
+      # 分母恒为 3（曾因一次 SKIP 记成两个 PASS，分母变 4）。make ci 内含 selftest 守着这条口径。
+      - name: make ci（单仓，跨仓锚点显式 SKIP）
+        run: make ci
+
+  cross-repo-anchors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ohtokaah-sys/qing-plugins
+          path: qp
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: make strict（跨仓锚点全量核对，缺失即红）
+        run: make strict QING_PLUGINS=./qp
