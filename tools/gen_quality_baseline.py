@@ -7,8 +7,9 @@
 为什么键是相对路径：quality_selfcheck 的扫描键是 `Path(...).resolve()` 出来的绝对路径，
 原样落盘会把本机家目录前缀带进公开仓（privacy_gate 机器扫描直接判红）。
 代价讲清楚：共享工具 compare() 按绝对路径查基线，相对键在它那里匹配不上，
-**B5 那一道靠的是硬阈值（文件 600 行 / 函数 80 行 / 嵌套 4 / CCN 15 / 裸 except>0）**，
-逐文件「只降不升」由 tests/test_quality_baseline.py（`make test` 里跑）按相对键真比对。
+**B5 那一道靠的是硬阈值（文件 600 行 / 函数 80 行 / 嵌套 4 / CCN 15 / 裸 except>0）**；
+逐文件漂移判定在本脚本里做，判据见下方「漂移判据」——**严格相等，不是只降不升**，
+由 `make ci`（= `make baseline-check`）跑 `--check` 执法，反例覆盖在 `tests/test_quality_baseline.py`。
 
 用法：
     python3 tools/gen_quality_baseline.py            # 重新测量并写盘

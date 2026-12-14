@@ -470,7 +470,7 @@
       "wide_except": 0
     },
     "tools/gen_quality_baseline.py": {
-      "file_lines": 181,
+      "file_lines": 182,
       "funcs": {
         "die": {
           "ccn": 1,
@@ -650,7 +650,7 @@
     },
     "max_file_lines": 600,
     "quality_selfcheck": "quality_selfcheck.py",
-    "recorded_at": "2026-12-14T21:47:44+08:00",
+    "recorded_at": "2026-12-15T07:41:36+08:00",
     "thresholds": "quality_thresholds.json",
     "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
     "tool": "tools/gen_quality_baseline.py"

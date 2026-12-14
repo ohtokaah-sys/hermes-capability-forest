@@ -71,9 +71,18 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## 单独克隆时怎么跑
 
-`make ci` 在两种布局下都能跑（末行 `pass=` 为口径；**SKIP 不计通过**，只算没核的项）：
+`make ci` 在两种布局下都能跑（口径看 `pass=` 那一行，**不是末行**——末行是 `OK 文档声明与实际一致…`/`OK 仓内检查通过…` 这类结论句；**SKIP 不计通过**，只算没核的项）：
 
-- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构三项全跑，回显 `pass=3 fail=0 skip=0 of 3 checks`（非内部锚点逐条验，条数以回显 `anchors=` 为准）；
-- **只克隆本仓**：跨仓锚点无法核（目标仓不在），会打印 `SKIP anchors（跨仓）: 未找到同级克隆 …`，
-  然后照常跑链接与章节结构，回显 `pass=2 fail=0 skip=1 of 3 checks`——那一项是 SKIP，**没有**算进 pass，别把 2+1 读成 3。想核锚点就补一句：
-  `make ci QING_PLUGINS=/path/to/qing-plugins`。
+- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构三项全跑。实测回显 `pass=3 fail=0 skip=0 of 3 checks`（本页数字由 `make ci` 产出，2026-12-15 复测）；
+- **只克隆本仓**：跨仓锚点无法核（目标仓不在），会打印 `SKIP anchors（跨仓）: 未找到同级克隆 ../qing-plugins`，
+  然后照常跑链接与章节结构，实测回显 `pass=2 fail=0 skip=1 of 3 checks`——那一项是 SKIP，**没有**算进 pass，别把 2+1 读成 3。
+  该布局下 `anchors` 永远是 SKIP、不计 pass；要真核这一项，就得让目标仓在同级（或显式给路径）后复跑：
+
+  ```
+  git clone <qing-plugins 远端> ../qing-plugins     # 或者不 clone，直接指路径
+  make ci                                            # 期望 pass=3 fail=0 skip=0 of 3 checks
+  make ci QING_PLUGINS=/path/to/qing-plugins         # 同上，路径不在同级时用
+  make anchors                                       # 逐条列锚点，回显 anchors=… hit=… missing=…
+  ```
+
+  `anchors=` 这组数字只由 `make anchors` 打印，`make ci` 不打印它（`make ci > out.txt; grep -n 'anchors=' out.txt` 无匹配即为准）。
