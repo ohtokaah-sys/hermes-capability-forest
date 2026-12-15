@@ -42,8 +42,8 @@ OK 摘要块闸：pages=46 blocks=46 max_chars=40（逐页 3 行，②片段全�
 - **`[内部]` 锚点核不了**：指向私有部署，路径在公开仓里不存在；`make ci` 里按 `SKIP anchors` 跳过，**不计通过**（条数以 `make anchors` 回显为准）。
 - **本仓不证明「能力跑得通」**：`tests/` 里直接断言某条能力页判断的用例**仍为 0 条**；`make ci` 核的是摘要块／锚点／章节／索引一致，不是能力可用性。可跑用例只有 CM-01（本仓 `examples/cm01/run.sh` 10 条 accept/reject + 1 条失败关闭探针，末行 `SUMMARY cm01 pass=11 fail=0 of 11`；仓外 `quickstart/check.sh` 5 例 + `packages/destructive-gate/tests` 19 条断言）。
 - **不做「与相邻仓一致」的声明**：口径分别核验，差异见「与其它仓的关系」。
-- **仓内 `/tmp` 字面量**：工作树仍有多行 `/tmp` 字面量（`tools/` 5 个脚本头部的用法示例、`capabilities/CM-21.md` 与 `CM-25.md` 正文的做法说明、本 README 这一行自身；`tests/` 0 命中），此外 `examples/cm01/cases.json:64` 还有 1 处（`.json`，不在下面命令的范围内）——现读 **8** 行 / 8 个文件。这些是演示与测试用，不是部署依赖——部署侧只看 `TMPDIR`。复跑：
-  `git grep -c "/tmp" -- '*.md' '*.py' | awk -F: '{s+=$2}END{print s}'` → 应得 8（含本行自身 1 处；新增字面量会先把这个数顶上去）
+- **仓内 `/tmp` 字面量**：工作树仍有多行 `/tmp` 字面量（`tools/` 5 个脚本头部的用法示例、`capabilities/CM-21.md` 与 `CM-25.md` 正文的做法说明、本 README 这一行自身；`tests/` 0 命中），此外 `examples/cm01/cases.json:64` 还有 1 处（`.json`，不在下面命令的范围内）。这些是演示与测试用，不是部署依赖——部署侧只看 `TMPDIR`。复跑：
+  `git grep -c "/tmp" -- '*.md' '*.py' | awk -F: '{s+=$2}END{print s}'` → 现读 **9**（README 自计 2：本段正文 1 + 命令里的模式串 1；非 README 7）；只看非 README 用 `git grep -c "/tmp" -- '*.md' '*.py' ':!README.md'` → 7。数字随文案变，一律以命令回显为准。
 
 ## 证据在哪
 
