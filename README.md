@@ -170,7 +170,7 @@ MIT，见 [LICENSE](LICENSE)。
   git clone <qing-plugins 远端> ../qing-plugins     # 或者不 clone，直接指路径
   make ci                                            # 期望 pass=3 fail=0 skip=0 of 3 checks
   make ci QING_PLUGINS=/path/to/qing-plugins         # 同上，路径不在同级时用
-  make anchors                                       # 逐条列锚点，回显 anchors=6 hit=6 missing=0
+  make anchors                                       # 逐条列锚点（回显字段与数字口径见「怎么读」一处，此处不重复抄）
   make anchors QING_PLUGINS=/path/to/qing-plugins    # 只要锚点这一项、且目标仓不在同级时用（实测同上一行）
   ```
 
