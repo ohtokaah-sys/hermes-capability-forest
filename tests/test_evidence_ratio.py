@@ -1,13 +1,16 @@
 """证据可核验比例闸契约：数字必须现读、清单必须与页内实物一一对上、README 不许手抄。
 
 守的是 2026-12-15 游宝才 / 刘勇 / 崔远涛 三方同一条评审：「证据 94%+ 是 [内部]，
-外部读者核不了」。这条闸要能挡住六类退化：
+外部读者核不了」。这条闸要能挡住九类退化：
   ① 比例行手抄/页面增删后没更新文案（数字漂移）
   ② 清单里少了锚点（有人把未标 [内部] 的锚点悄悄藏起来）
   ③ 正表行指不到页内实物 / 锚点文本不符 / 指向带 [内部] 的行
   ④ 正表目标文件核不到、或行号超出文件尾（写了个不存在的路径充数）
   ⑤ 缺口表里塞进其实能核的锚点（拿「核不了」充数）
   ⑥ 空能力集 / 某页一条证据都没有（静默算 0 或算进某一边）
+  ⑦ 正表 + 缺口行数 ≠ anchors_public（复制行虚增 / 漏删行）
+  ⑧ 正表内同一 (能力 id, 页内行号) 重复
+  ⑨ 缺口表内同一 (能力 id, 页内行号) 重复
 每次变异只动一处，断言必须落在「哪条判据红」上，不是笼统「rc 非 0」。
 """
 from __future__ import annotations
@@ -179,6 +182,42 @@ class EvidenceRatioTest(unittest.TestCase):
         rc, out = run_gate(root)
         self.assertEqual(1, rc, out)
         self.assertIn("行号超出目标文件行数", out)
+
+
+    # ⑫ 正表复制一行（重复行）：行数虚增，必须点名「重复」+ 等式不等 → 红
+    def test_duplicate_table_row_red(self):
+        row = "| CM-01 | `packages/x.py:1`（页内 CM-01.md:3） | `ls` | 2026-12-15 |\n"
+        root = build(self.tmp, table_row=row + row)
+        rc, out = run_gate(root)
+        self.assertEqual(1, rc, out)
+        self.assertIn("正表行重复", out)
+        self.assertIn("≠ anchors_public", out)
+
+    # ⑬ 缺口表复制一行 → 红；缺口行整行漏删 → 行数等式不等 + 没交代去向
+    def test_duplicate_and_missing_gap_row_red(self):
+        gap = "| CM-01 | `private/nope.py:1`（页内 CM-01.md:3） | 私有 | 补 [内部] |\n"
+        root = build(self.tmp, cm01_public_anchor="`private/nope.py:1`",
+                     table_row="", gap_row=gap)
+        rc, out = run_gate(root)
+        self.assertEqual(0, rc, out)  # 基线：缺口行正当 → 绿
+
+        with open(os.path.join(root, "EVIDENCE_PUBLIC.md"), "w", encoding="utf-8") as fh:
+            fh.write("# 公开可核验锚点清单\n\n<!-- public-anchors:start -->\n" + TABLE_HEAD
+                     + "<!-- public-anchors:end -->\n\n<!-- gaps:start -->\n" + GAP_HEAD
+                     + gap + gap + "<!-- gaps:end -->\n")
+        rc, out = run_gate(root)
+        self.assertEqual(1, rc, out)
+        self.assertIn("缺口表行重复", out)
+        self.assertIn("≠ anchors_public", out)
+
+        with open(os.path.join(root, "EVIDENCE_PUBLIC.md"), "w", encoding="utf-8") as fh:
+            fh.write("# 公开可核验锚点清单\n\n<!-- public-anchors:start -->\n" + TABLE_HEAD
+                     + "<!-- public-anchors:end -->\n\n<!-- gaps:start -->\n" + GAP_HEAD
+                     + "<!-- gaps:end -->\n")
+        rc, out = run_gate(root)
+        self.assertEqual(1, rc, out)
+        self.assertIn("正表 0 行 + 缺口 0 行 = 0 ≠ anchors_public=1", out)
+        self.assertIn("没交代去向", out)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,9 @@
   4) 缺口表某行其实能在公开仓定位 → 该进正表，不许留在缺口里充数
   5) README.md / INDEX.md 的比例行与现读数字不一致（漂移：页面增删了没更新文案）
   6) 正表目标文件在公开仓核不到，或行号超出文件尾（拿不存在的路径充数）
+  7) 正表行数 + 缺口行数 ≠ anchors_public（行数等式不成立：复制行虚增、漏删行）
+  8) 正表内同一 (能力 id, 页内行号) 出现多次 → 重复行，点名是哪一个
+  9) 缺口表内同一 (能力 id, 页内行号) 出现多次 → 重复行，点名是哪一个
 
 绿（exit 0）：上述全过。
 用法：
@@ -199,6 +202,33 @@ def _audit_gaps(gaps: list[dict], page_lines: dict) -> tuple[list[str], set]:
     return problems, listed
 
 
+def _audit_ledger(table: list[dict], gaps: list[dict], anchors_public_count: int) -> list[str]:
+    """清单必须把 anchors_public 一一交代：行数等式 + 两张表各自不许有重复行。
+
+    只查「交代过的行」是不够的：复制一行正表，重复行会把行数虚增，
+    而「没交代去向」那一条因为 key 已入 listed 不会红——这就是可绕过的口子。
+    """
+    problems: list[str] = []
+    got = len(table) + len(gaps)
+    if got != anchors_public_count:
+        diff = got - anchors_public_count
+        problems.append(
+            f"正表 {len(table)} 行 + 缺口 {len(gaps)} 行 = {got} ≠ anchors_public={anchors_public_count}"
+            f"（{'多' if diff > 0 else '少'} {abs(diff)} 行：行数等式不成立，"
+            f"{'多出来的多半是复制行/漏删行' if diff > 0 else '有锚点没落到任何一张表'}）")
+    for name, rows in (("正表", table), ("缺口表", gaps)):
+        counts: dict[tuple, int] = {}
+        for row in rows:
+            key = (row["id"], row["page_line"])
+            counts[key] = counts.get(key, 0) + 1
+        for (cap_id, page_line), times in sorted(counts.items()):
+            if times > 1:
+                problems.append(
+                    f"{name}行重复：{cap_id} 第 {page_line} 行出现 {times} 次"
+                    f"（同一锚点只能列一次；重复行会把行数等式虚增，别拿复制行充数）")
+    return problems
+
+
 def _audit_targets(table: list[dict], gaps: list[dict], roots: list[str], have_sibling: bool):
     """正表目标要在公开仓命中；缺口行不许混进真能核的。没同级克隆就 SKIP，不冒充通过。"""
     if not have_sibling:
@@ -260,6 +290,7 @@ def analyse(root: str) -> dict:
         for found, part in (_audit_table(table, page_lines), _audit_gaps(gaps, page_lines)):
             problems += found
             listed |= part
+        problems += _audit_ledger(table, gaps, len(anchors_public))
         problems += [f"未标 `[内部]` 的锚点没交代去向（正表/缺口皆无）：{e['id']}:{e['page_line']} `{e['anchor']}`"
                      for e in anchors_public if (e["id"], e["page_line"]) not in listed]
         target_problems, resolve_state = _audit_targets(table, gaps, roots, have_sibling)
