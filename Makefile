@@ -4,7 +4,7 @@
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
 #   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
-.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check
+.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check top10 top10-check
 
 QING_PLUGINS ?= ../qing-plugins
 # PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
@@ -13,7 +13,7 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 # 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
-ci: test baseline-check index-check
+ci: test baseline-check index-check summaries-check top10-check
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -45,6 +45,19 @@ baseline-check:
 # 改完能力页/layer 就跑这一条，让 index 的差异成为一次可见提交
 index:
 	python3 tools/gen_capability_index.py
+	python3 tools/gen_index_top10.py
+
+# INDEX「Top 10 一页纸」派生视图漂移检查：重生成后与 INDEX.md 标记块逐字比对，漂移即红
+top10:
+	python3 tools/gen_index_top10.py
+
+top10-check:
+	python3 tools/gen_index_top10.py --check
+
+# 页首 10 分钟摘要块硬闸：每页恰好 3 行、每行 ≤40 字、②行反引号片段须在本页正文逐字出现、
+# 页数与块数相等（页数现读 glob）。契约单测在 tests/test_page_summaries.py（五类变异必须红）。
+summaries-check:
+	python3 tools/check_page_summaries.py
 
 # 索引新鲜度：重生成后与已提交版本逐字节比对（含键序、缩进、无 BOM），漂移即红；
 # 未纳入版本管理也算红——派生视图只留在工作区等于没提交

@@ -21,6 +21,7 @@ MANIFEST = {
     "test_skip_accounting.py": 6,    # 记账口径：一次 SKIP 只占一行、不计 pass、分母恒 3
     "test_capability_index.py": 13,  # 索引派生物：字段口径 / 幂等 / 集合双向严格相等 / 硬地板 / 已提交索引新鲜
     "test_suite_manifest.py": 2,     # 本文件：文件集合 + 每文件最小用例数
+    "test_page_summaries.py": 12,    # 页首摘要块闸：绿 / 缺块 / 空行 / 少行 / 超长 / 幻觉锚点 / 页数现读
 }
 
 

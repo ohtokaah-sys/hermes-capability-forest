@@ -1,7 +1,7 @@
 {
   "_note": "键为仓内相对路径（不写本机绝对路径，避免隐私泄露）。质量工具 tools/quality_selfcheck.py 随仓库分发（来源见 tools/NOTICE.md）；逐文件逐键严格比对：任一指标上下变化、键集差异、总量不等都判红，由 tools/gen_quality_baseline.py --check 在 make ci 里跑。数字全部由本脚本测量产出，禁手改。",
   "debt_totals": {
-    "files": 12,
+    "files": 15,
     "violations": 0,
     "wide_except_handlers": 0
   },
@@ -264,6 +264,102 @@
       },
       "wide_except": 0
     },
+    "tests/test_page_summaries.py": {
+      "file_lines": 159,
+      "funcs": {
+        "PageSummaryGateTest.check": {
+          "ccn": 1,
+          "length": 3,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.setUp": {
+          "ccn": 1,
+          "length": 3,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.tearDown": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_41_chars_red": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_anchor_found_even_if_deep_in_body": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_anchor_only_inside_block_does_not_count": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_blank_line_inside_block_red": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_exactly_40_chars_passes": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_ghost_anchor_red_and_names_fragment": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_green_ignores_page_count_number": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_green_when_every_page_has_block": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_method_only_line_allowed_without_backticks": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_missing_block_red_and_names_page": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_no_pages_is_usage_error_not_traceback": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "PageSummaryGateTest.test_two_line_block_red": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "make_repo": {
+          "ccn": 3,
+          "length": 7,
+          "nesting": 2
+        },
+        "page": {
+          "ccn": 2,
+          "length": 20,
+          "nesting": 1
+        },
+        "run_tool": {
+          "ccn": 3,
+          "length": 6,
+          "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
     "tests/test_quality_baseline.py": {
       "file_lines": 190,
       "funcs": {
@@ -427,7 +523,7 @@
       "wide_except": 0
     },
     "tests/test_suite_manifest.py": {
-      "file_lines": 60,
+      "file_lines": 61,
       "funcs": {
         "SuiteManifestTest.count_cases": {
           "ccn": 1,
@@ -509,6 +605,52 @@
           "ccn": 1,
           "length": 5,
           "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
+    "tools/check_page_summaries.py": {
+      "file_lines": 156,
+      "funcs": {
+        "_anchor_issues": {
+          "ccn": 2,
+          "length": 7,
+          "nesting": 0
+        },
+        "_content_issues": {
+          "ccn": 4,
+          "length": 12,
+          "nesting": 3
+        },
+        "_content_of": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "_find_blocks": {
+          "ccn": 1,
+          "length": 3,
+          "nesting": 0
+        },
+        "_shape_issues": {
+          "ccn": 5,
+          "length": 10,
+          "nesting": 2
+        },
+        "check_page": {
+          "ccn": 6,
+          "length": 22,
+          "nesting": 2
+        },
+        "check_repo": {
+          "ccn": 5,
+          "length": 16,
+          "nesting": 2
+        },
+        "main": {
+          "ccn": 4,
+          "length": 22,
+          "nesting": 1
         }
       },
       "wide_except": 0
@@ -691,6 +833,37 @@
         "write_body": {
           "ccn": 2,
           "length": 7,
+          "nesting": 1
+        }
+      },
+      "wide_except": 0
+    },
+    "tools/gen_index_top10.py": {
+      "file_lines": 111,
+      "funcs": {
+        "main": {
+          "ccn": 7,
+          "length": 22,
+          "nesting": 1
+        },
+        "rank": {
+          "ccn": 1,
+          "length": 10,
+          "nesting": 0
+        },
+        "rank.key": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "render": {
+          "ccn": 2,
+          "length": 32,
+          "nesting": 1
+        },
+        "replace_block": {
+          "ccn": 3,
+          "length": 6,
           "nesting": 1
         }
       },
@@ -887,7 +1060,7 @@
     },
     "max_file_lines": 600,
     "quality_selfcheck": "quality_selfcheck.py",
-    "recorded_at": "2026-12-15T11:03:23+08:00",
+    "recorded_at": "2026-12-15T12:01:10+08:00",
     "thresholds": "quality_thresholds.json",
     "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
     "tool": "tools/gen_quality_baseline.py"

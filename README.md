@@ -34,6 +34,27 @@
   - 工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（复算：`grep -o '<workspace>' capabilities/*.md | wc -l` 得 18，减去 1 处非反引号锚点得 17；那 1 处可用 `grep -n '<workspace>' capabilities/*.md | grep -v '\[内部\]'` 定位）。
   复跑前置：`make anchors` 需同级克隆 `qing-plugins`（布局不同用 `make anchors QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对，需同级有 `hermes-progressive-disclosure` 的克隆——默认先按公开仓名 `../hermes-progressive-disclosure` 找，找不到再兼容本地旧副本名 `../pd-repo`，两者都没有才报错；目录名两者都不是时用 `make citations PD_REPO=/path/to/hermes-progressive-disclosure`。缺目录时两条命令都直接 FAIL 并给出 clone 提示（Makefile 配方 `exit 1`，`make` 自身把失败报成 **RC=2**——实测 `make anchors; echo RC=$?` 与 `make citations; echo RC=$?` 均为 2，不是 1），不抛 traceback、不静默跳过：不给 pass，也不冒充通过。
 
+### 三档阅读路径：5 / 15 / 60 分钟
+
+同一个仓库，三种读者预算。token 一律是**粗估**——口径 = `wc -c` 字节数 ÷ 4；中文页面实际约 1 token / 1–1.5 字节，所以真实消耗会比这列**偏高**，别拿它当计费依据。字节数为 2026-12-15 实测，且**本表自身也会让 README 变大**，页面增删后以文末复算命令为准。
+
+| 档 | 读什么 | 字节（`wc -c`） | token 粗估（÷4） |
+|---|---|---|---|
+| 5 分钟 | `README.md` + `INDEX.md` + `capabilities/CM-01.md`（唯一既有公开实现锚点、又挂了仓外可跑用例的页，先看它长什么样） | 30049 | ≈7,500 |
+| 15 分钟 | 上面 3 个 + `capabilities/CM-33.md`（判点级一致性检查，深度点最密的页）+ `capabilities/CM-38.md` + `capabilities/CM-40.md` + `capabilities.index.json`（机器可读索引） | 68448 | ≈17,100 |
+| 60 分钟 | 上面 7 个 + 其余 42 张能力页（全 46 页）+ `tools/*.py`（8 个脚本，闸和生成器都在里面） | 327823 | ≈82,000 |
+
+复算（一条命令一档，不手抄数字）：
+
+```bash
+cat README.md INDEX.md capabilities/CM-01.md | wc -c                                             # 5 分钟
+cat README.md INDEX.md capabilities/CM-01.md capabilities/CM-33.md \
+    capabilities/CM-38.md capabilities/CM-40.md capabilities.index.json | wc -c                   # 15 分钟
+cat README.md INDEX.md $(ls capabilities/CM-*.md) capabilities.index.json tools/*.py | wc -c      # 60 分钟
+```
+
+每张能力页页首另有固定的三行「**10 分钟**」块（解决什么 / 证据在哪 / 换栈改哪），`make ci` 里有闸守着它：必须恰好 3 行、每行 ≤40 字、②行的反引号片段必须在该页正文逐字出现——所以那三行不是文案，是**被机械核过的索引**。
+
 ## 机器可读索引与移植层级
 
 `capabilities.index.json` 是**派生视图，不许手写**：由 `tools/gen_capability_index.py` 扫 `capabilities/CM-*.md`、合并 `capabilities.layers.json` 的 layer 生成（按 id 数字排序、缩进 2、UTF-8 无 BOM、不带时间戳——重跑逐字节相同）。
