@@ -19,6 +19,7 @@ MANIFEST = {
     "test_checkers.py": 14,          # 三个判定引擎的绿/红/缺目标三态 + 两条硬地板（含空链接集）
     "test_quality_baseline.py": 12,  # 结构债基线：相对键 / 严格相等漂移（含未知键双向）/ 工具缺失 exit 2
     "test_skip_accounting.py": 6,    # 记账口径：一次 SKIP 只占一行、不计 pass、分母恒 3
+    "test_capability_index.py": 13,  # 索引派生物：字段口径 / 幂等 / 集合双向严格相等 / 硬地板 / 已提交索引新鲜
     "test_suite_manifest.py": 2,     # 本文件：文件集合 + 每文件最小用例数
 }
 

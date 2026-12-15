@@ -1,7 +1,7 @@
 {
   "_note": "键为仓内相对路径（不写本机绝对路径，避免隐私泄露）。质量工具 tools/quality_selfcheck.py 随仓库分发（来源见 tools/NOTICE.md）；逐文件逐键严格比对：任一指标上下变化、键集差异、总量不等都判红，由 tools/gen_quality_baseline.py --check 在 make ci 里跑。数字全部由本脚本测量产出，禁手改。",
   "debt_totals": {
-    "files": 10,
+    "files": 12,
     "violations": 0,
     "wide_except_handlers": 0
   },
@@ -37,6 +37,132 @@
         "write": {
           "ccn": 3,
           "length": 6,
+          "nesting": 1
+        }
+      },
+      "wide_except": 0
+    },
+    "tests/test_capability_index.py": {
+      "file_lines": 235,
+      "funcs": {
+        "CapabilityIndexTest.add_layer": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.entry": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.index_path": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.load_index": {
+          "ccn": 2,
+          "length": 3,
+          "nesting": 1
+        },
+        "CapabilityIndexTest.setUp": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.tearDown": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_committed_index_in_this_repo_is_fresh": {
+          "ccn": 3,
+          "length": 12,
+          "nesting": 1
+        },
+        "CapabilityIndexTest.test_derives_fields_from_pages_and_layers": {
+          "ccn": 1,
+          "length": 26,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_empty_reason_fails": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_extra_layer_entry_fails_and_names_id": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_filename_id_mismatch_fails": {
+          "ccn": 2,
+          "length": 8,
+          "nesting": 1
+        },
+        "CapabilityIndexTest.test_illegal_layer_value_fails": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_missing_layer_entry_fails_and_names_id": {
+          "ccn": 1,
+          "length": 9,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_no_capability_pages_is_floor_fail": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_page_without_header_is_named": {
+          "ccn": 2,
+          "length": 9,
+          "nesting": 1
+        },
+        "CapabilityIndexTest.test_rerun_is_byte_identical_and_format_is_fixed": {
+          "ccn": 3,
+          "length": 14,
+          "nesting": 1
+        },
+        "CapabilityIndexTest.test_sign_null_when_no_source_and_warn_not_silent": {
+          "ccn": 1,
+          "length": 9,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_sorted_by_numeric_id_not_lexicographic": {
+          "ccn": 3,
+          "length": 8,
+          "nesting": 2
+        },
+        "CapabilityIndexTest.test_title_change_shows_up_in_index": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.write_index_md": {
+          "ccn": 2,
+          "length": 3,
+          "nesting": 1
+        },
+        "CapabilityIndexTest.write_layers": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "make_page": {
+          "ccn": 4,
+          "length": 12,
+          "nesting": 1
+        },
+        "run_gen": {
+          "ccn": 3,
+          "length": 5,
+          "nesting": 0
+        },
+        "write_json": {
+          "ccn": 2,
+          "length": 3,
           "nesting": 1
         }
       },
@@ -301,7 +427,7 @@
       "wide_except": 0
     },
     "tests/test_suite_manifest.py": {
-      "file_lines": 59,
+      "file_lines": 60,
       "funcs": {
         "SuiteManifestTest.count_cases": {
           "ccn": 1,
@@ -504,6 +630,72 @@
       },
       "wide_except": 0
     },
+    "tools/gen_capability_index.py": {
+      "file_lines": 242,
+      "funcs": {
+        "build": {
+          "ccn": 3,
+          "length": 36,
+          "nesting": 1
+        },
+        "check_id_sets": {
+          "ccn": 3,
+          "length": 10,
+          "nesting": 1
+        },
+        "die": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
+        "id_key": {
+          "ccn": 1,
+          "length": 3,
+          "nesting": 0
+        },
+        "index_signs": {
+          "ccn": 6,
+          "length": 11,
+          "nesting": 2
+        },
+        "load_layers": {
+          "ccn": 10,
+          "length": 20,
+          "nesting": 2
+        },
+        "main": {
+          "ccn": 1,
+          "length": 9,
+          "nesting": 0
+        },
+        "parse_page": {
+          "ccn": 12,
+          "length": 35,
+          "nesting": 2
+        },
+        "read_text": {
+          "ccn": 2,
+          "length": 3,
+          "nesting": 1
+        },
+        "report": {
+          "ccn": 2,
+          "length": 10,
+          "nesting": 1
+        },
+        "scan_pages": {
+          "ccn": 3,
+          "length": 11,
+          "nesting": 1
+        },
+        "write_body": {
+          "ccn": 2,
+          "length": 7,
+          "nesting": 1
+        }
+      },
+      "wide_except": 0
+    },
     "tools/gen_quality_baseline.py": {
       "file_lines": 213,
       "funcs": {
@@ -695,7 +887,7 @@
     },
     "max_file_lines": 600,
     "quality_selfcheck": "quality_selfcheck.py",
-    "recorded_at": "2026-12-15T09:53:22+08:00",
+    "recorded_at": "2026-12-15T11:03:23+08:00",
     "thresholds": "quality_thresholds.json",
     "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
     "tool": "tools/gen_quality_baseline.py"

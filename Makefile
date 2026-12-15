@@ -4,7 +4,7 @@
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
 #   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
-.PHONY: ci strict anchors links citations selftest test baseline baseline-check
+.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check
 
 QING_PLUGINS ?= ../qing-plugins
 # PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
@@ -13,7 +13,7 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 # 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
-ci: test baseline-check
+ci: test baseline-check index-check
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -40,6 +40,22 @@ baseline:
 # （要合法改数字 → 跑一次 make baseline，让它成为一次可见提交）
 baseline-check:
 	python3 tools/gen_quality_baseline.py --check
+
+# 机器可读索引（capabilities.index.json）：由能力页 + capabilities.layers.json 生成，派生视图禁手写
+# 改完能力页/layer 就跑这一条，让 index 的差异成为一次可见提交
+index:
+	python3 tools/gen_capability_index.py
+
+# 索引新鲜度：重生成后与已提交版本逐字节比对（含键序、缩进、无 BOM），漂移即红；
+# 未纳入版本管理也算红——派生视图只留在工作区等于没提交
+index-check:
+	@git ls-files --error-unmatch capabilities.index.json >/dev/null 2>&1 || { \
+		echo "FAIL index-check: capabilities.index.json 未纳入版本管理（派生视图必须提交）"; \
+		exit 1; }
+	python3 tools/gen_capability_index.py
+	@git diff --exit-code -- capabilities.index.json || { \
+		echo "FAIL index-check: 派生视图与源漂移——改完能力页/layers 请跑 make index 并提交"; \
+		exit 1; }
 
 # 严格模式：任何缺失即红，不看记账表
 strict:

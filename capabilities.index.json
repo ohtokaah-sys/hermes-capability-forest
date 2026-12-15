@@ -1,0 +1,919 @@
+{
+  "_note": "本文件是派生视图，由 tools/gen_capability_index.py 从 capabilities/CM-*.md + capabilities.layers.json 生成，**禁止手写**。改能力页后跑 `make index`；`make ci` 会重生成并与已提交版本逐字节比对（漂移即红）。layer 是人工判定（单一人工源在 capabilities.layers.json），index 只搬运不改写。",
+  "capabilities": [
+    {
+      "depth_points": {
+        "landed": 5,
+        "total": 6
+      },
+      "evidence": {
+        "internal_anchors": 3,
+        "public_anchors": 6
+      },
+      "id": "CM-01",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "14.01",
+      "status_lines": {
+        "已落地": 5,
+        "未实现（仅构思）": 1
+      },
+      "title": "破坏性操作闸",
+      "tracking": "T69"
+    },
+    {
+      "depth_points": {
+        "landed": 5,
+        "total": 6
+      },
+      "evidence": {
+        "internal_anchors": 8,
+        "public_anchors": 0
+      },
+      "id": "CM-02",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "12.21",
+      "status_lines": {
+        "已落地": 5,
+        "未实现（仅构思）": 1
+      },
+      "title": "人身级质量闸",
+      "tracking": "T70"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-03",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "12.31",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "夜间深思",
+      "tracking": "T71"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-04",
+      "layer": "L2",
+      "sign": "人签",
+      "snapshot": "7.17",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "长程学习计划",
+      "tracking": "T63"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-05",
+      "layer": "L0",
+      "sign": "机械",
+      "snapshot": "7.18",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "行业成套方法",
+      "tracking": "T132"
+    },
+    {
+      "depth_points": {
+        "landed": 11,
+        "total": 11
+      },
+      "evidence": {
+        "internal_anchors": 14,
+        "public_anchors": 0
+      },
+      "id": "CM-06",
+      "layer": "L0",
+      "sign": "机械",
+      "snapshot": "7.19",
+      "status_lines": {
+        "已落地": 11
+      },
+      "title": "情报分析",
+      "tracking": "C29"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-07",
+      "layer": "L0",
+      "sign": "机械",
+      "snapshot": "7.20",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "合规成套方法",
+      "tracking": "C28"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 9
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-08",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "8.14",
+      "status_lines": {
+        "已落地": 9
+      },
+      "title": "即时联网检索",
+      "tracking": "T68"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-09",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "10.23",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "桌面客户端",
+      "tracking": "T137"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-10",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.24",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "升级不丢资料",
+      "tracking": "T191"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-11",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.25",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "移动盘整套交付",
+      "tracking": "T192"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 9
+      },
+      "evidence": {
+        "internal_anchors": 13,
+        "public_anchors": 0
+      },
+      "id": "CM-12",
+      "layer": "L1",
+      "sign": "机械",
+      "snapshot": "10.26",
+      "status_lines": {
+        "已落地": 9
+      },
+      "title": "随身资料库",
+      "tracking": "T190"
+    },
+    {
+      "depth_points": {
+        "landed": 10,
+        "total": 10
+      },
+      "evidence": {
+        "internal_anchors": 13,
+        "public_anchors": 0
+      },
+      "id": "CM-13",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.27",
+      "status_lines": {
+        "已落地": 10
+      },
+      "title": "大文件互传",
+      "tracking": "T158"
+    },
+    {
+      "depth_points": {
+        "landed": 6,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-14",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.27",
+      "status_lines": {
+        "已落地": 6,
+        "未实现（仅构思）": 1
+      },
+      "title": "网页端大文件续传",
+      "tracking": "T159"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-15",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.28",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "网页多附件统一入口",
+      "tracking": "T183"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-16",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.29",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "手机端文件直取",
+      "tracking": "T143"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-17",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "10.30",
+      "status_lines": {
+        "已落地": 7,
+        "未实现（仅构思）": 1
+      },
+      "title": "手机端长文排版",
+      "tracking": "T144"
+    },
+    {
+      "depth_points": {
+        "landed": 6,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-18",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "11.19",
+      "status_lines": {
+        "已落地": 6,
+        "未实现（仅构思）": 1
+      },
+      "title": "投递补投",
+      "tracking": "T177"
+    },
+    {
+      "depth_points": {
+        "landed": 4,
+        "total": 6
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-19",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "11.19",
+      "status_lines": {
+        "已落地": 4,
+        "未实现（仅构思）": 2
+      },
+      "title": "延后发送去重",
+      "tracking": "T207"
+    },
+    {
+      "depth_points": {
+        "landed": 2,
+        "total": 6
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-20",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "11.20",
+      "status_lines": {
+        "已落地": 2,
+        "未实现（仅构思）": 4
+      },
+      "title": "通道降级与邮件兜底",
+      "tracking": "T108"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-21",
+      "layer": "L0",
+      "sign": "机械",
+      "snapshot": "13.19",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "能力整包迁移",
+      "tracking": "T103"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 10
+      },
+      "evidence": {
+        "internal_anchors": 13,
+        "public_anchors": 0
+      },
+      "id": "CM-22",
+      "layer": "L1",
+      "sign": "机械",
+      "snapshot": "13.19",
+      "status_lines": {
+        "已落地": 9,
+        "未实现（仅构思）": 1
+      },
+      "title": "增量补包与对比闭环",
+      "tracking": "T104"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-23",
+      "layer": "L0",
+      "sign": "机械",
+      "snapshot": "13.20",
+      "status_lines": {
+        "已落地": 7,
+        "未实现（仅构思）": 1
+      },
+      "title": "能力逐项对照",
+      "tracking": "T105"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-24",
+      "layer": "L1",
+      "sign": "人签",
+      "snapshot": "14.24",
+      "status_lines": {
+        "已落地": 7,
+        "未实现（仅构思）": 1
+      },
+      "title": "发布前隐私清洗",
+      "tracking": "T88"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 10
+      },
+      "evidence": {
+        "internal_anchors": 14,
+        "public_anchors": 0
+      },
+      "id": "CM-25",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "14.25",
+      "status_lines": {
+        "已落地": 9,
+        "未实现（仅构思）": 1
+      },
+      "title": "凭据类文件拒发",
+      "tracking": "T199"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-26",
+      "layer": "L1",
+      "sign": "人签",
+      "snapshot": "14.26",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "资料按档分区",
+      "tracking": "T195"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-27",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "16.10",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "地图取数与离线页",
+      "tracking": "T140"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-28",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "16.11",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "住宿双源比价",
+      "tracking": "T127"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-29",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "16.12",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "按客户成套交付",
+      "tracking": "T97"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-30",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "16.12",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "品牌化交付编排",
+      "tracking": "T135"
+    },
+    {
+      "depth_points": {
+        "landed": 12,
+        "total": 13
+      },
+      "evidence": {
+        "internal_anchors": 15,
+        "public_anchors": 0
+      },
+      "id": "CM-31",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "16.13",
+      "status_lines": {
+        "已落地": 12,
+        "未实现（仅构思）": 1
+      },
+      "title": "内网搜索接入",
+      "tracking": "T1316"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-32",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "16.14",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "薄客户端双实例",
+      "tracking": "T1328"
+    },
+    {
+      "depth_points": {
+        "landed": 12,
+        "total": 13
+      },
+      "evidence": {
+        "internal_anchors": 16,
+        "public_anchors": 0
+      },
+      "id": "CM-33",
+      "layer": "L1",
+      "sign": "机械",
+      "snapshot": "16.15（**未入当前公开版**：公开的 `小青能力快照_20261028.md` 第 16 章只到 16.12，本条只存在于内部快照与判定台账；外部读者按 `grep '16\\.15'` 查不到属正常，不是漏发）",
+      "status_lines": {
+        "已落地": 12,
+        "未实现（仅构思）": 1
+      },
+      "title": "判点级一致性检查",
+      "tracking": "T1329"
+    },
+    {
+      "depth_points": {
+        "landed": 8,
+        "total": 8
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-34",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "16.16",
+      "status_lines": {
+        "已落地": 8
+      },
+      "title": "大材料分卷评审",
+      "tracking": "T1333"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 9
+      },
+      "evidence": {
+        "internal_anchors": 13,
+        "public_anchors": 0
+      },
+      "id": "CM-35",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "17.06",
+      "status_lines": {
+        "已落地": 9
+      },
+      "title": "家人分档入口",
+      "tracking": "T178"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 10,
+        "public_anchors": 0
+      },
+      "id": "CM-36",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "17.06",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "多入口会话隔离",
+      "tracking": "T184"
+    },
+    {
+      "depth_points": {
+        "landed": 11,
+        "total": 13
+      },
+      "evidence": {
+        "internal_anchors": 17,
+        "public_anchors": 0
+      },
+      "id": "CM-37",
+      "layer": "L1",
+      "sign": "机械",
+      "snapshot": "17.07",
+      "status_lines": {
+        "已落地": 11,
+        "未实现（仅构思）": 2
+      },
+      "title": "按档建库检索",
+      "tracking": "T196"
+    },
+    {
+      "depth_points": {
+        "landed": 14,
+        "total": 14
+      },
+      "evidence": {
+        "internal_anchors": 18,
+        "public_anchors": 0
+      },
+      "id": "CM-38",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 14
+      },
+      "title": "随身实时伴生体",
+      "tracking": "T407/T408/T412/T413/T1320"
+    },
+    {
+      "depth_points": {
+        "landed": 13,
+        "total": 13
+      },
+      "evidence": {
+        "internal_anchors": 17,
+        "public_anchors": 0
+      },
+      "id": "CM-39",
+      "layer": "L3",
+      "sign": "人签",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 13
+      },
+      "title": "家庭相册（看与搜）",
+      "tracking": "T414/T420/T426"
+    },
+    {
+      "depth_points": {
+        "landed": 12,
+        "total": 12
+      },
+      "evidence": {
+        "internal_anchors": 12,
+        "public_anchors": 0
+      },
+      "id": "CM-40",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 12
+      },
+      "title": "会话检索（找得到自己说过的话）",
+      "tracking": "T417/T418/T419/T1319"
+    },
+    {
+      "depth_points": {
+        "landed": 11,
+        "total": 12
+      },
+      "evidence": {
+        "internal_anchors": 16,
+        "public_anchors": 0
+      },
+      "id": "CM-41",
+      "layer": "L2",
+      "sign": "人签",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 11,
+        "未实现（仅构思）": 1
+      },
+      "title": "家人语气注入",
+      "tracking": "T422"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-42",
+      "layer": "L1",
+      "sign": "机械",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "审计发现队列销账",
+      "tracking": "T423（2026-12-12 triage 新开页）"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-43",
+      "layer": "L0",
+      "sign": "机械",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "调研与对标报告写作",
+      "tracking": "T424（2026-12-12 triage 新开页）"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-44",
+      "layer": "L3",
+      "sign": "机械",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "回溯型问答证据锚定",
+      "tracking": "T425（2026-12-12 triage 新开页）"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 9,
+        "public_anchors": 0
+      },
+      "id": "CM-45",
+      "layer": "L2",
+      "sign": "机械",
+      "snapshot": "新增（未入快照）",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "媒体发送不匹配闸（media incapacity gate）",
+      "tracking": "T426（2026-12-12 triage 新开页）"
+    },
+    {
+      "depth_points": {
+        "landed": 4,
+        "total": 4
+      },
+      "evidence": {
+        "internal_anchors": 7,
+        "public_anchors": 0
+      },
+      "id": "CM-46",
+      "layer": "L0",
+      "sign": "人签",
+      "snapshot": "补录（2026-12-12；此前 triage 误判目录不存在，实际存在——find 搜索范围写错，实测 ~/.hermes/skills/personal/continuous-improvement/ 存在，SKILL.md 前 60 行已确认）",
+      "status_lines": {
+        "已落地": 4
+      },
+      "title": "持续改进方法论（continuous-improvement）",
+      "tracking": "SKILL v1.29.5（domain=设计与方法，type=hybrid，status=active）；2026-12-12 补录"
+    }
+  ],
+  "count": 46,
+  "generator": "tools/gen_capability_index.py",
+  "schema": "capability-index/v1",
+  "sources": {
+    "layers": "capabilities.layers.json",
+    "pages": "capabilities/CM-*.md",
+    "sign_fallback": "INDEX.md 处理列"
+  },
+  "totals": {
+    "depth_points": {
+      "landed": 367,
+      "total": 387
+    },
+    "evidence": {
+      "internal_anchors": 521,
+      "public_anchors": 6
+    },
+    "layers": {
+      "L0": 7,
+      "L1": 7,
+      "L2": 15,
+      "L3": 17
+    },
+    "sign_unknown": 0
+  }
+}

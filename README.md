@@ -34,6 +34,28 @@
   - 工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（复算：`grep -o '<workspace>' capabilities/*.md | wc -l` 得 18，减去 1 处非反引号锚点得 17；那 1 处可用 `grep -n '<workspace>' capabilities/*.md | grep -v '\[内部\]'` 定位）。
   复跑前置：`make anchors` 需同级克隆 `qing-plugins`（布局不同用 `make anchors QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对，需同级有 `hermes-progressive-disclosure` 的克隆——默认先按公开仓名 `../hermes-progressive-disclosure` 找，找不到再兼容本地旧副本名 `../pd-repo`，两者都没有才报错；目录名两者都不是时用 `make citations PD_REPO=/path/to/hermes-progressive-disclosure`。缺目录时两条命令都直接 FAIL 并给出 clone 提示（Makefile 配方 `exit 1`，`make` 自身把失败报成 **RC=2**——实测 `make anchors; echo RC=$?` 与 `make citations; echo RC=$?` 均为 2，不是 1），不抛 traceback、不静默跳过：不给 pass，也不冒充通过。
 
+## 机器可读索引与移植层级
+
+`capabilities.index.json` 是**派生视图，不许手写**：由 `tools/gen_capability_index.py` 扫 `capabilities/CM-*.md`、合并 `capabilities.layers.json` 的 layer 生成（按 id 数字排序、缩进 2、UTF-8 无 BOM、不带时间戳——重跑逐字节相同）。
+
+- 改了能力页（标题 / 深度点状态 / 证据锚点）或改了层级 → 跑 `make index`，让 index 的差异成为同一次提交的一部分。
+- `make ci` 里有一道 `index-check`：重生成后 `git diff --exit-code capabilities.index.json`，不新鲜就红——**派生视图不许和源漂移**；index 只留在工作区、没进版本管理同样红。
+- 逐条字段口径（页里没有就写 `null`，脚本不补不猜）：`depth_points` = 页内「- 证据：…｜状态：…」行的统计，`landed` 只数「已落地」；`status_lines` = 上述行的状态原文分类计数；`evidence.public_anchors` = 反引号内以 `packages/` 开头、不含省略号的锚点数；`evidence.internal_anchors` = 反引号内以 `[内部]` 开头的锚点数；`sign` = 页内有 `- 签字：X` 取页内，否则取 INDEX.md 表格「处理」列，两处都没有就 `null`。
+- 这套数字与 INDEX.md 人工表同义（2026-12-15 实测 46/46 行逐列相等：`python3 tools/gen_capability_index.py` 末行 `landed=367/387`，与 INDEX.md 求和一致）。
+
+`capabilities.layers.json` 是**人工判定一次**的移植层级映射，也是 layer 的唯一人工源（能力页正文不写 layer，避免两处判定各说一套）：
+
+| 层 | 含义 |
+|---|---|
+| L0 | 纯方法论：交付物是文本判据（流程/清单/评级法/写法），照文档做即可 |
+| L1 | 纯函数+CLI：交付物是一段能独立跑的代码，给输入出结论，不挂宿主事件点 |
+| L2 | 需 hook 运行时：判据可移植，但「生效」依赖宿主事件点（工具调用前/发送前/输出后/定时调度/会话入口）或宿主工具（搜索/浏览器/模型/投递出口） |
+| L3 | 绑定特定运行时：正确性依赖特定产品面（网页前端/桌面壳/手机端/网关/通道协议/隧道/私有服务）；**页内只见描述、判不了的也归这里，标「暂判 L3（未证）」**——宁可高估，不猜成 L1 |
+
+层级按「要搬的东西」算，不按「验收时用到哪些本机命令」算（验收命令换环境替换掉不升级层级）。判定口径逐层写在 `layers.json` 的 `rubric`，逐条写在每条 `reason`；`reason` 以「暂判 L3（未证）」开头的就是暂时判不了、按高估处理的条目（复算：`grep -c '暂判 L3（未证）' capabilities.layers.json`），拿到运行时细节后应回 L1/L2 复核。
+
+id 集合必须与能力页**严格相等**：少一条（页有、层级没有）、多一条（层级有、页没有）、layer 值不在 L0–L3、`reason` 为空、页面缺标题行、同一 id 出现两次——生成脚本一律非 0 退出并点名 id / 文件（缺源不许「少算一条照样绿」）。各层条数看脚本末行 `layers[L0=… L1=… L2=… L3=…]`，本 README 不手抄。
+
 ## 公开集与签字
 
 | 项 | 数 |
