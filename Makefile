@@ -1,10 +1,10 @@
-# 唯一检查入口：`make ci` 一条命令跑完「文档声明 ↔ 仓库实物」三类校验
-# （锚点路径、相对链接、章节结构）。
+# 唯一检查入口：`make ci` 一条命令跑完「文档声明 ↔ 仓库实物」四类校验
+# （锚点路径、相对链接、章节结构、证据可核验比例与公开锚点清单）。
 # 依赖：python3（stdlib），无第三方包。
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
 #   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
-.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check review-due review-due-check top10 top10-check
+.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check review-due review-due-check top10 top10-check evidence evidence-check
 
 QING_PLUGINS ?= ../qing-plugins
 # PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
@@ -13,7 +13,7 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 # 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
-ci: test baseline-check index-check summaries-check review-due-check top10-check
+ci: test baseline-check index-check summaries-check review-due-check top10-check evidence-check
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -21,6 +21,17 @@ ci: test baseline-check index-check summaries-check review-due-check top10-check
 		echo "  ⇒ 本仓内检查（链接/章节结构）照常执行；锚点核对需同级 qing-plugins，或用 QING_PLUGINS=/path 指定。"; \
 		python3 tools/ci_checks.py --against . --skip-anchors --grandfather tools/anchor_grandfather.txt; \
 	fi
+
+# 证据可核验比例（游宝才/刘勇/崔远涛 2026-12-15 同一条：「证据 94%+ 是 [内部]，
+# 外部读者核不了」）：页面级 + 锚点级两个数全部现读，README/INDEX 顶部那行逐字比对，
+# 手抄或页面增删后没更新文案都在这里报红；EVIDENCE_PUBLIC.md 正表+缺口表必须正好
+# 覆盖所有非 [内部] 锚点，且正表每行要能在公开仓（本仓 / QING_PLUGINS）核到实物。
+# 契约单测在 tests/test_evidence_ratio.py（六类变异必须红）。
+evidence-check:
+	QING_PLUGINS="$(QING_PLUGINS)" python3 tools/evidence_ratio.py --check
+
+evidence:
+	QING_PLUGINS="$(QING_PLUGINS)" python3 tools/evidence_ratio.py
 
 # 全套单测（标准库 unittest，无第三方依赖）：检查器契约 + 质量基线口径
 test:

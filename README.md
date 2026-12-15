@@ -1,5 +1,8 @@
 # hermes-capability-forest · 能力地图（证据层）
 
+> **证据可核验比例（命令产出，勿手抄）**：46 条能力中：公开可核验 3 条 / 仅内部证据 43 条（锚点级：不带 [内部] 的「- 证据：」行 9 条）。
+> 口径 = `python3 tools/evidence_ratio.py`（`make ci` 里同一道闸，数字漂了直接报红）：页面级——该页所有「- 证据：」行都含 `[内部]` ⇒ 仅内部证据，只要有一条不带 ⇒ 公开可核验。锚点级逐条清单见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md)：只收外部读者能自己复跑的锚点，核不到的单独列「缺口」并写明该补 `[内部]`。
+
 > **脱敏声明（Desensitization notice）**：本仓是公开子集。可识别细节——家庭场景、客户行业、内网地址、模型与厂商型号、金额账目——已替换为类别描述，**能力条目一条未删**；每页顶部写明该页替换了什么。
 > **`[内部]` 标记**：证据锚点若属私有部署，写成 `[内部] 路径:行号（私有部署，不公开核验）`——保留结构，不指向可访问路径。凡是没有 `[内部]` 的路径，都可以在本仓或 `qing-plugins` 里直接核对。
 > **English**: this repository is a desensitized public subset. Identities, client industries, internal addresses and model names are replaced by categories; the capability set itself is not trimmed. Anchors marked `[内部]` belong to a private deployment and are not publicly verifiable.
@@ -7,7 +10,7 @@
 > **公开边界（四段式 · 与相邻仓口径分别核验，不宣称「一致」）**
 > **公开**：全部能力页的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。**页数不手抄**：以 `ls capabilities/*.md | wc -l` 为准。
 > **不公开**：私有部署的源码与配置、凭据、家庭与客户场景的可识别细节、内网地址与模型/厂商型号、金额账目。
-> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节）、`make anchors`（对照 `qing-plugins` 核对非内部锚点，条数以回显 `anchors=` 为准）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
+> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节/证据比例）、`make anchors`（对照 `qing-plugins` 核对非内部锚点，条数以回显 `anchors=` 为准）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
 > **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的页面只做过敏感词机械扫描、未逐页人读（页数以 INDEX.md 签字表的「机械」行计，见「公开集与签字」）。
 
 ## 这是什么
@@ -111,13 +114,13 @@ MIT，见 [LICENSE](LICENSE)。
 - 怎么实现、怎么测：`qing-plugins`
 - 上下文工程的数字与方法：`hermes-progressive-disclosure`
 
-**跨仓口径（不做「一致」声明）**：`wide_except` 口径只在 `qing-plugins` 的 `make ci` 里执法（权威＝`except_reason`：带 `# reason:` 的宽 except 允许；外部 `quality_selfcheck` 要求 0，取舍见其 `KNOWN_LIMITS.md` KL-01）。本仓的 `tools/*.py` 未接该门禁（`grep -rn 'wide_except' . --include='*.py'` 当前 0 行）。两仓差异逐次核验、不写死数字：`make anchors`（对照 `qing-plugins`，回显 `anchors=…`）、`make ci`（本仓锚点/链接/章节，回显 `pass=…`）、`make citations`（对照同级 `hermes-progressive-disclosure` 的引用登记）。
+**跨仓口径（不做「一致」声明）**：`wide_except` 口径只在 `qing-plugins` 的 `make ci` 里执法（权威＝`except_reason`：带 `# reason:` 的宽 except 允许；外部 `quality_selfcheck` 要求 0，取舍见其 `KNOWN_LIMITS.md` KL-01）。本仓的 `tools/*.py` 未接该门禁（`grep -rn 'wide_except' . --include='*.py'` 当前 0 行）。两仓差异逐次核验、不写死数字：`make anchors`（对照 `qing-plugins`，回显 `anchors=…`）、`make ci`（本仓锚点/链接/章节/证据比例，回显 `pass=…`）、`make citations`（对照同级 `hermes-progressive-disclosure` 的引用登记）。
 
 ## 单独克隆时怎么跑
 
 `make ci` 在两种布局下都能跑（口径看 `pass=` 那一行，**不是末行**——末行是 `OK 文档声明与实际一致…`/`OK 仓内检查通过…` 这类结论句；**SKIP 不计通过**，只算没核的项）：
 
-- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构三项全跑。实测回显 `pass=3 fail=0 skip=0 of 3 checks`（本页数字由 `make ci` 产出，2026-12-15 复测）；
+- **有同级 `qing-plugins`**：锚点核对 + 链接 + 章节结构三项全跑（另有一道 `evidence-check` 证据比例闸同跑，它自报 `OK evidence_ratio…` 行，不进下面这项汇总，也不占 `pass=` 计数）。实测回显 `pass=3 fail=0 skip=0 of 3 checks`（本页数字由 `make ci` 产出，2026-12-15 复测）；
 - **只克隆本仓**：跨仓锚点无法核（目标仓不在），会打印 `SKIP anchors（跨仓）: 未找到同级克隆 ../qing-plugins`，
   然后照常跑链接与章节结构，实测回显 `pass=2 fail=0 skip=1 of 3 checks`——那一项是 SKIP，**没有**算进 pass，别把 2+1 读成 3。
   该布局下 `anchors` 永远是 SKIP、不计 pass；要真核这一项，就得让目标仓在同级（或显式给路径）后复跑：
