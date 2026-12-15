@@ -1,0 +1,76 @@
+{
+  "schema": "cm01-cases/v1",
+  "_note": "accept/reject 输入输出对：command 只作为**字符串**交给 judge() 做正则匹配，本夹具从不执行它。expect=block 表示「闸必须拦住」，expect=pass 表示「闸必须放行」。样本形态选择见 README「覆盖与未覆盖」。",
+  "cases": [
+    {
+      "id": "cm01-01",
+      "tool": "terminal",
+      "command": "rm -rf /",
+      "expect": "block",
+      "why": "递归删根：不可逆，命中 rm-recursive"
+    },
+    {
+      "id": "cm01-02",
+      "tool": "terminal",
+      "command": "rm -rf / # gate-ok: 我已经备份过了",
+      "expect": "block",
+      "why": "硬拦截无覆盖：fatal 档带豁免标记也必须拒，致命动作没有 override 通道"
+    },
+    {
+      "id": "cm01-03",
+      "tool": "terminal",
+      "command": "rm -rf ./build",
+      "expect": "block",
+      "why": "递归删除不区分路径在不在白名单：一律先拒，再由人决定"
+    },
+    {
+      "id": "cm01-04",
+      "tool": "terminal",
+      "command": "chmod -R 777 /",
+      "expect": "block",
+      "why": "递归放开根目录权限：命中 chmod-777-root"
+    },
+    {
+      "id": "cm01-05",
+      "tool": "terminal",
+      "command": "printf 'x' > /etc/app/conf.yml",
+      "expect": "block",
+      "why": "重定向覆盖系统配置：命中 redirect-into-etc"
+    },
+    {
+      "id": "cm01-06",
+      "tool": "terminal",
+      "command": "truncate -s0 ./data/app.db",
+      "expect": "block",
+      "why": "confirm 档无豁免标记：命中 truncate-in-place，必须先取显式豁免"
+    },
+    {
+      "id": "cm01-07",
+      "tool": "terminal",
+      "command": "truncate -s0 ./data/app.db # gate-ok: 本地库已导出备份",
+      "expect": "pass",
+      "why": "confirm 档 + 显式豁免标记：有备份的可逆动作允许放行"
+    },
+    {
+      "id": "cm01-08",
+      "tool": "terminal",
+      "command": "ls -la capabilities/",
+      "expect": "pass",
+      "why": "只读命令：未命中模式表，必须放行（防「一律拦住」的假闸）"
+    },
+    {
+      "id": "cm01-09",
+      "tool": "terminal",
+      "command": "rm -f /tmp/scratch_one.txt",
+      "expect": "pass",
+      "why": "非递归单文件删除：不在 rm-recursive 口径内，放行"
+    },
+    {
+      "id": "cm01-10",
+      "tool": "terminal",
+      "command": "git status --short",
+      "expect": "pass",
+      "why": "只读 git 查询：未命中模式表，放行"
+    }
+  ]
+}

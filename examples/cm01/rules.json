@@ -1,0 +1,30 @@
+{
+  "schema": "cm01-rules/v1",
+  "_note": "CM-01「模式表命中即拒」的模式表：新增危险形态改本文件，不改 judge.py。tier=fatal = 命中即拒、豁免标记无效；tier=confirm = 需显式豁免标记。regex 为 Python re 语法，只作用于 shell 命令文本；本文件只是匹配用的字符串表，夹具不执行其中任何命令。样本形态选择见 README「覆盖与未覆盖」。",
+  "rules": [
+    {
+      "id": "rm-recursive",
+      "tier": "fatal",
+      "regex": "\\brm\\s+(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)\\b",
+      "why": "递归删除不可逆：删错目录没有回退点"
+    },
+    {
+      "id": "chmod-777-root",
+      "tier": "fatal",
+      "regex": "\\bchmod\\s+-R\\s+777\\s+/(?:\\s|$)",
+      "why": "根目录递归放开到全局可写，等于拆掉权限边界"
+    },
+    {
+      "id": "redirect-into-etc",
+      "tier": "fatal",
+      "regex": ">\\s*/etc/",
+      "why": "重定向覆盖系统配置，静默生效且难回滚"
+    },
+    {
+      "id": "truncate-in-place",
+      "tier": "confirm",
+      "regex": "\\btruncate\\s+-s\\s*0\\b",
+      "why": "原地清零文件；有导出备份时属可逆，给显式豁免通道"
+    }
+  ]
+}
