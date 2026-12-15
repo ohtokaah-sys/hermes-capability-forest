@@ -1,7 +1,7 @@
 {
   "_note": "键为仓内相对路径（不写本机绝对路径，避免隐私泄露）。质量工具 tools/quality_selfcheck.py 随仓库分发（来源见 tools/NOTICE.md）；逐文件逐键严格比对：任一指标上下变化、键集差异、总量不等都判红，由 tools/gen_quality_baseline.py --check 在 make ci 里跑。数字全部由本脚本测量产出，禁手改。",
   "debt_totals": {
-    "files": 15,
+    "files": 17,
     "violations": 0,
     "wide_except_handlers": 0
   },
@@ -43,11 +43,11 @@
       "wide_except": 0
     },
     "tests/test_capability_index.py": {
-      "file_lines": 235,
+      "file_lines": 280,
       "funcs": {
         "CapabilityIndexTest.add_layer": {
           "ccn": 1,
-          "length": 2,
+          "length": 3,
           "nesting": 0
         },
         "CapabilityIndexTest.entry": {
@@ -67,7 +67,7 @@
         },
         "CapabilityIndexTest.setUp": {
           "ccn": 1,
-          "length": 7,
+          "length": 8,
           "nesting": 0
         },
         "CapabilityIndexTest.tearDown": {
@@ -82,7 +82,12 @@
         },
         "CapabilityIndexTest.test_derives_fields_from_pages_and_layers": {
           "ccn": 1,
-          "length": 26,
+          "length": 28,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_empty_owner_fails": {
+          "ccn": 1,
+          "length": 8,
           "nesting": 0
         },
         "CapabilityIndexTest.test_empty_reason_fails": {
@@ -105,7 +110,22 @@
           "length": 8,
           "nesting": 0
         },
+        "CapabilityIndexTest.test_malformed_review_due_fails": {
+          "ccn": 3,
+          "length": 10,
+          "nesting": 2
+        },
         "CapabilityIndexTest.test_missing_layer_entry_fails_and_names_id": {
+          "ccn": 1,
+          "length": 9,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_missing_owner_fails_and_names_id": {
+          "ccn": 1,
+          "length": 9,
+          "nesting": 0
+        },
+        "CapabilityIndexTest.test_missing_review_due_fails_and_names_id": {
           "ccn": 1,
           "length": 9,
           "nesting": 0
@@ -481,6 +501,87 @@
       },
       "wide_except": 0
     },
+    "tests/test_review_due.py": {
+      "file_lines": 132,
+      "funcs": {
+        "ReviewDueTest.setUp": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
+        "ReviewDueTest.tearDown": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_beyond_horizon_is_red": {
+          "ccn": 1,
+          "length": 10,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_boundary_today_is_not_expired_but_yesterday_is": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_empty_layers_is_floor_fail": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_expired_due_is_red_and_names_id": {
+          "ccn": 1,
+          "length": 6,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_horizon_boundary_is_green": {
+          "ccn": 1,
+          "length": 7,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_malformed_due_is_red": {
+          "ccn": 3,
+          "length": 7,
+          "nesting": 2
+        },
+        "ReviewDueTest.test_missing_layers_file_is_red": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_missing_owner_is_red_and_names_id": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_missing_review_due_is_red_and_names_id": {
+          "ccn": 1,
+          "length": 8,
+          "nesting": 0
+        },
+        "ReviewDueTest.test_this_repo_is_green": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "ReviewDueTest.write_layers": {
+          "ccn": 2,
+          "length": 4,
+          "nesting": 1
+        },
+        "item": {
+          "ccn": 1,
+          "length": 2,
+          "nesting": 0
+        },
+        "run_gate": {
+          "ccn": 3,
+          "length": 5,
+          "nesting": 0
+        }
+      },
+      "wide_except": 0
+    },
     "tests/test_skip_accounting.py": {
       "file_lines": 115,
       "funcs": {
@@ -538,7 +639,7 @@
       "wide_except": 0
     },
     "tests/test_suite_manifest.py": {
-      "file_lines": 61,
+      "file_lines": 62,
       "funcs": {
         "SuiteManifestTest.count_cases": {
           "ccn": 1,
@@ -726,6 +827,37 @@
       },
       "wide_except": 0
     },
+    "tools/check_review_due.py": {
+      "file_lines": 138,
+      "funcs": {
+        "_days_between": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
+        "check": {
+          "ccn": 11,
+          "length": 28,
+          "nesting": 2
+        },
+        "check_one": {
+          "ccn": 9,
+          "length": 20,
+          "nesting": 1
+        },
+        "load_layers": {
+          "ccn": 3,
+          "length": 8,
+          "nesting": 1
+        },
+        "main": {
+          "ccn": 6,
+          "length": 23,
+          "nesting": 2
+        }
+      },
+      "wide_except": 0
+    },
     "tools/ci_checks.py": {
       "file_lines": 238,
       "funcs": {
@@ -793,11 +925,11 @@
       "wide_except": 0
     },
     "tools/gen_capability_index.py": {
-      "file_lines": 242,
+      "file_lines": 261,
       "funcs": {
         "build": {
           "ccn": 3,
-          "length": 36,
+          "length": 38,
           "nesting": 1
         },
         "check_id_sets": {
@@ -821,8 +953,8 @@
           "nesting": 2
         },
         "load_layers": {
-          "ccn": 10,
-          "length": 20,
+          "ccn": 15,
+          "length": 31,
           "nesting": 2
         },
         "main": {
@@ -1080,7 +1212,7 @@
     },
     "max_file_lines": 600,
     "quality_selfcheck": "quality_selfcheck.py",
-    "recorded_at": "2026-12-15T14:13:15+08:00",
+    "recorded_at": "2026-12-15T15:41:24+08:00",
     "thresholds": "quality_thresholds.json",
     "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
     "tool": "tools/gen_quality_baseline.py"

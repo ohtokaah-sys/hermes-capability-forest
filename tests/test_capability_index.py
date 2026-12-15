@@ -55,14 +55,16 @@ class CapabilityIndexTest(unittest.TestCase):
         os.makedirs(os.path.join(self.root, "tools"))
         os.makedirs(os.path.join(self.root, "capabilities"))
         shutil.copy(GEN_SRC, os.path.join(self.root, "tools", "gen_capability_index.py"))
-        self.layers = {"CM-01": {"layer": "L2", "reason": "生效挂在工具调用前的事件点上。"}}
+        self.layers = {"CM-01": {"layer": "L2", "reason": "生效挂在工具调用前的事件点上。",
+                                 "owner": "本仓维护者", "review_due": "2027-06-13"}}
 
     def tearDown(self):
         self._tmp.cleanup()
 
     # —— 夹具 ——
-    def add_layer(self, cid: str, layer: str = "L0", reason: str = "照文档做即可。") -> None:
-        self.layers[cid] = {"layer": layer, "reason": reason}
+    def add_layer(self, cid: str, layer: str = "L0", reason: str = "照文档做即可。",
+                  owner: str = "本仓维护者", review_due: str = "2027-06-13") -> None:
+        self.layers[cid] = {"layer": layer, "reason": reason, "owner": owner, "review_due": review_due}
 
     def write_layers(self) -> None:
         write_json(os.path.join(self.root, LAYERS_NAME), {"schema": "capability-layers/v1", "layers": self.layers})
@@ -101,6 +103,8 @@ class CapabilityIndexTest(unittest.TestCase):
         self.assertEqual(entry["status_lines"], {"已落地": 2, "未实现（仅构思）": 1})
         self.assertEqual(entry["evidence"], {"public_anchors": 3, "internal_anchors": 2})
         self.assertEqual(entry["layer"], "L2")
+        self.assertEqual(entry["owner"], "本仓维护者", "责任人必须原样搬进索引")
+        self.assertEqual(entry["review_due"], "2027-06-13", "复核到期日必须原样搬进索引")
         self.assertEqual(entry["sign"], "人签")
         self.assertEqual(self.entry("CM-02")["sign"], "机械")
         body = self.load_index()
@@ -188,6 +192,47 @@ class CapabilityIndexTest(unittest.TestCase):
         rc, out = run_gen(self.root)
         self.assertNotEqual(rc, 0, out)
         self.assertIn("缺一句判据", out)
+
+    # —— 复核责任人 / 复核时限：缺字段即红，不许默认值兜底（崔远涛 2026-12-15 §5.6）——
+    def test_missing_owner_fails_and_names_id(self):
+        make_page(self.root, "CM-01", "甲", ["已落地"])
+        del self.layers["CM-01"]["owner"]
+        self.write_layers()
+        rc, out = run_gen(self.root)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("CM-01", out)
+        self.assertIn("缺复核责任人", out)
+        self.assertFalse(os.path.exists(self.index_path()), "缺字段不许留下半成品索引")
+
+    def test_empty_owner_fails(self):
+        make_page(self.root, "CM-01", "甲", ["已落地"])
+        self.layers["CM-01"]["owner"] = "   "
+        self.write_layers()
+        rc, out = run_gen(self.root)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("CM-01", out)
+        self.assertIn("缺复核责任人", out)
+
+    def test_missing_review_due_fails_and_names_id(self):
+        make_page(self.root, "CM-01", "甲", ["已落地"])
+        del self.layers["CM-01"]["review_due"]
+        self.write_layers()
+        rc, out = run_gen(self.root)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("CM-01", out)
+        self.assertIn("review_due", out)
+        self.assertFalse(os.path.exists(self.index_path()), "缺字段不许留下半成品索引")
+
+    def test_malformed_review_due_fails(self):
+        make_page(self.root, "CM-01", "甲", ["已落地"])
+        for bad in ("2027-6-13", "2027/06/13", "2027-02-30", " 2027-06-13"):
+            with self.subTest(due=bad):
+                self.layers["CM-01"]["review_due"] = bad
+                self.write_layers()
+                rc, out = run_gen(self.root)
+                self.assertNotEqual(rc, 0, out)
+                self.assertIn("CM-01", out)
+                self.assertIn("review_due", out)
 
     # —— 硬地板与坏页：不许静默跳过 ——
     def test_no_capability_pages_is_floor_fail(self):

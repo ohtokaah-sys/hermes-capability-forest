@@ -18,12 +18,15 @@
   sign                 = 页内有 `- 签字：X` 取页内；否则取 INDEX.md 表格「处理」列（人签/机械）；
                          两处都没有 → null，并在输出里打 WARN（不静默补值）
   layer                = 原样取自 capabilities.layers.json（人工判定，本脚本只搬运，不推断）
+  owner / review_due   = 同源搬运：复核责任人 + 复核到期日（YYYY-MM-DD）。**缺字段即红**，不给默认值兜底
+                         —— 兜底会把「没人认领」静默洗成「有人负责」。时限口径（L3 ≤90 天、L0–L2 ≤180 天）
+                         由 tools/check_review_due.py 机械核。
 
 用法：
     python3 tools/gen_capability_index.py                 # 重生成并写盘
     python3 tools/gen_capability_index.py --repo /tmp/x   # 对另一份仓（测试夹具）跑
 退出码：0=写盘成功；2=输入不合法（无能力页 / 缺或坏 layers / id 集合不等 / layer 非法 / 判据为空 /
-            页面缺标题行或文件名与正文 id 不一致）
+            缺 owner 或 review_due / 页面缺标题行或文件名与正文 id 不一致）
 """
 from __future__ import annotations
 
@@ -33,12 +36,15 @@ import json
 import os
 import re
 import sys
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA = "capability-index/v1"
 OUT_NAME = "capabilities.index.json"
 LAYERS_NAME = "capabilities.layers.json"
 LAYER_VALUES = ("L0", "L1", "L2", "L3")
+# 复核到期日只认严格 YYYY-MM-DD（2026-1-1 / 2026/01/01 / 带时间一律判输，免得下游字符串比较错判早晚）
+DUE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # 硬地板：能力页集合为空时必须红。教训同 ci_checks.py —— 「无对象」不许落成「零差异 = PASS」。
 MIN_PAGES = 1
 HEADER_RE = re.compile(r"^# (CM-\d+) · (.+?)\s*$")
@@ -140,6 +146,17 @@ def load_layers(root: str) -> dict:
             raise die(f"{LAYERS_NAME} 里 {cap_id} 的 layer 非法：{item.get('layer')!r}（只认 {'/'.join(LAYER_VALUES)}）")
         if not str(item.get("reason") or "").strip():
             raise die(f"{LAYERS_NAME} 里 {cap_id} 缺一句判据（reason 为空）")
+        if not str(item.get("owner") or "").strip():
+            raise die(f"{LAYERS_NAME} 里 {cap_id} 缺复核责任人（owner 为空）"
+                      f"——暂判条目必须有人认领，本脚本不编人名、不填默认值")
+        due = item.get("review_due")
+        if not isinstance(due, str) or not DUE_RE.match(due):
+            raise die(f"{LAYERS_NAME} 里 {cap_id} 的 review_due 缺失或格式非法：{due!r}"
+                      f"（只认 YYYY-MM-DD，无默认值兜底）")
+        try:
+            date.fromisoformat(due)
+        except ValueError:
+            raise die(f"{LAYERS_NAME} 里 {cap_id} 的 review_due 不是有效日期：{due!r}")
     return layers
 
 
@@ -187,6 +204,8 @@ def build(root: str) -> dict:
             "evidence": page["evidence"],
             "sign": page["sign"] or signs.get(cap_id),
             "layer": layers[cap_id]["layer"],
+            "owner": layers[cap_id]["owner"],
+            "review_due": layers[cap_id]["review_due"],
         })
     tally = {value: sum(1 for e in entries if e["layer"] == value) for value in LAYER_VALUES}
     return {

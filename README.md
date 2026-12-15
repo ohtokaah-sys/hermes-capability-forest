@@ -61,7 +61,8 @@ cat README.md INDEX.md $(ls capabilities/CM-*.md) capabilities.index.json tools/
 
 - 改了能力页（标题 / 深度点状态 / 证据锚点）或改了层级 → 跑 `make index`，让 index 的差异成为同一次提交的一部分。
 - `make ci` 里有一道 `index-check`：重生成后 `git diff --exit-code capabilities.index.json`，不新鲜就红——**派生视图不许和源漂移**；index 只留在工作区、没进版本管理同样红。
-- 逐条字段口径（页里没有就写 `null`，脚本不补不猜）：`depth_points` = 页内「- 证据：…｜状态：…」行的统计，`landed` 只数「已落地」；`status_lines` = 上述行的状态原文分类计数；`evidence.public_anchors` = 反引号内以 `packages/` 开头、不含省略号的锚点数；`evidence.internal_anchors` = 反引号内以 `[内部]` 开头的锚点数；`sign` = 页内有 `- 签字：X` 取页内，否则取 INDEX.md 表格「处理」列，两处都没有就 `null`。
+- 逐条字段口径（页里没有就写 `null`，脚本不补不猜）：`depth_points` = 页内「- 证据：…｜状态：…」行的统计，`landed` 只数「已落地」；`status_lines` = 上述行的状态原文分类计数；`evidence.public_anchors` = 反引号内以 `packages/` 开头、不含省略号的锚点数；`evidence.internal_anchors` = 反引号内以 `[内部]` 开头的锚点数；`sign` = 页内有 `- 签字：X` 取页内，否则取 INDEX.md 表格「处理」列，两处都没有就 `null`；`owner` / `review_due` = 原样搬 `capabilities.layers.json` 的复核责任人与到期日（`YYYY-MM-DD`，**缺字段即红，无默认值兜底**——兜底会把「没人认领」静默洗成「有人负责」）。
+- 复核时限（`review-due-check`，崔远涛 2026-12-15 评审 §5.6）：L3「暂判未证」不是判不了就一直挂着——L3 条目 `review_due` 必须在 **90 天**内、L0–L2 在 **180 天**内，过期或超窗一律红并打印「过期 N 条 + id 列表」。比较日**写死 2026-12-15**（`tools/check_review_due.py` 顶部常量，不读系统时钟），换天/换机器跑出同一结论，红绿才能当验收证据。
 - 这套数字与 INDEX.md 人工表同义（2026-12-15 实测 46/46 行逐列相等：`python3 tools/gen_capability_index.py` 末行 `landed=367/387`，与 INDEX.md 求和一致）。
 
 `capabilities.layers.json` 是**人工判定一次**的移植层级映射，也是 layer 的唯一人工源（能力页正文不写 layer，避免两处判定各说一套）：
@@ -75,7 +76,7 @@ cat README.md INDEX.md $(ls capabilities/CM-*.md) capabilities.index.json tools/
 
 层级按「要搬的东西」算，不按「验收时用到哪些本机命令」算（验收命令换环境替换掉不升级层级）。判定口径逐层写在 `layers.json` 的 `rubric`，逐条写在每条 `reason`；`reason` 以「暂判 L3（未证）」开头的就是暂时判不了、按高估处理的条目（复算条目数：`grep -c '"reason": "暂判 L3（未证）' capabilities.layers.json`；注意 rubric 里也有一处同样措辞，别用不带 `"reason"` 的 grep 数），拿到运行时细节后应回 L1/L2 复核。
 
-id 集合必须与能力页**严格相等**：少一条（页有、层级没有）、多一条（层级有、页没有）、layer 值不在 L0–L3、`reason` 为空、页面缺标题行、文件名与正文 id 不一致——生成脚本一律非 0 退出并点名 id / 文件（缺源不许「少算一条照样绿」）。各层条数看脚本末行 `layers[L0=… L1=… L2=… L3=…]`，本 README 不手抄。
+id 集合必须与能力页**严格相等**：少一条（页有、层级没有）、多一条（层级有、页没有）、layer 值不在 L0–L3、`reason` 为空、`owner`/`review_due` 缺失或日期非法、页面缺标题行、文件名与正文 id 不一致——生成脚本一律非 0 退出并点名 id / 文件（缺源不许「少算一条照样绿」）。各层条数看脚本末行 `layers[L0=… L1=… L2=… L3=…]`，本 README 不手抄。
 
 ## 公开集与签字
 

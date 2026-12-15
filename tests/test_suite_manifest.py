@@ -19,9 +19,10 @@ MANIFEST = {
     "test_checkers.py": 14,          # 三个判定引擎的绿/红/缺目标三态 + 两条硬地板（含空链接集）
     "test_quality_baseline.py": 12,  # 结构债基线：相对键 / 严格相等漂移（含未知键双向）/ 工具缺失 exit 2
     "test_skip_accounting.py": 6,    # 记账口径：一次 SKIP 只占一行、不计 pass、分母恒 3
-    "test_capability_index.py": 13,  # 索引派生物：字段口径 / 幂等 / 集合双向严格相等 / 硬地板 / 已提交索引新鲜
+    "test_capability_index.py": 17,  # 索引派生物：字段口径 / 幂等 / 集合双向严格相等 / 硬地板 / 已提交索引新鲜 / 缺 owner·review_due 即红
     "test_suite_manifest.py": 2,     # 本文件：文件集合 + 每文件最小用例数
     "test_page_summaries.py": 12,    # 页首摘要块闸：绿 / 缺块 / 空行 / 少行 / 超长 / 幻觉锚点 / 页数现读
+    "test_review_due.py": 10,        # 复核时限闸：过期 / 缺字段 / 坏日期 / 超窗 / 边界 / 空集合硬地板 / 比较日写死
 }
 
 
