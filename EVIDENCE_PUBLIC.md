@@ -22,9 +22,9 @@
 |---|---|---|---|
 | CM-01 | `packages/destructive-gate/patterns.yaml`（页内 CM-01.md:24，「模式表命中即拒」） | `ls ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/patterns.yaml` → 打印出文件路径即命中；顶层键只有 `patterns:` | 2026-12-15 |
 | CM-01 | `packages/destructive-gate/rules/patterns.py:182-202`（页内 CM-01.md:27，「失败关闭」） | `grep -n 'def _is_enabled' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/rules/patterns.py` → 回显 `181:def _is_enabled() -> tuple[bool, str]`（距窗首 1 行，页内锚点取的是函数体区间）；再 `sed -n '182,202p'` 该文件，异常分支均 `return True` | 2026-12-15 |
-| CM-01 | `packages/destructive-gate/__init__.py:7`（页内 CM-01.md:32，「一次性确认码」） | `sed -n '7p' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/__init__.py` → 回显 `- 随机码 override: …（绑定命令哈希、10 分钟过期、5 次错误重生成、单行输入）` | 2026-12-15 |
-| CM-01 | `packages/destructive-gate/__init__.py:8`（页内 CM-01.md:35，「硬拦截无覆盖」） | `sed -n '8p' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/__init__.py` → 回显 `- 硬拦截 no-override（不可逆操作不允许 override）` | 2026-12-15 |
-| CM-01 | `packages/destructive-gate/patterns.yaml`（页内 CM-01.md:45，「非命令路径覆盖 · 未实现」） | 同一文件的另一面：`grep -c 'tool_name' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/patterns.yaml` → `0`，同族关键词 `on_tool_call` / `pre_tool` / `ToolCall` 命中数同为 `0` ⇒ 表里只有命令行文本规则，没有 MCP 工具调用的事件级判定，与页内「未实现」一致 | 2026-12-15 |
+| CM-01 | `packages/destructive-gate/__init__.py:7`（页内 CM-01.md:33，「一次性确认码」） | `sed -n '7p' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/__init__.py` → 回显 `- 随机码 override: …（绑定命令哈希、10 分钟过期、5 次错误重生成、单行输入）` | 2026-12-15 |
+| CM-01 | `packages/destructive-gate/__init__.py:8`（页内 CM-01.md:36，「硬拦截无覆盖」） | `sed -n '8p' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/__init__.py` → 回显 `- 硬拦截 no-override（不可逆操作不允许 override）` | 2026-12-15 |
+| CM-01 | `packages/destructive-gate/patterns.yaml`（页内 CM-01.md:46，「非命令路径覆盖 · 未实现」） | 同一文件的另一面：`grep -c 'tool_name' ${QING_PLUGINS:-../qing-plugins}/packages/destructive-gate/patterns.yaml` → `0`，同族关键词 `on_tool_call` / `pre_tool` / `ToolCall` 命中数同为 `0` ⇒ 表里只有命令行文本规则，没有 MCP 工具调用的事件级判定，与页内「未实现」一致 | 2026-12-15 |
 <!-- public-anchors:end -->
 
 ## 缺口：页内没标 `[内部]`，但公开仓里核不到
