@@ -46,6 +46,7 @@ OK 摘要块闸：pages=46 blocks=46 max_chars=40（逐页 3 行，②片段全�
 - **`[内部]` 锚点核不了**：指向私有部署，路径在公开仓里不存在；`make ci` 里按 `SKIP anchors` 跳过，**不计通过**（条数以 `make anchors` 回显为准）。
 - **本仓不证明「能力跑得通」**：`tests/` 里直接断言某条能力页判断的用例**仍为 0 条**；`make ci` 核的是摘要块／锚点／章节／索引一致，不是能力可用性。可跑用例只有 CM-01（本仓 `examples/cm01/run.sh` 10 条 accept/reject + 1 条失败关闭探针，末行 `SUMMARY cm01 pass=11 fail=0 of 11`；仓外 `quickstart/check.sh` 5 例 + `packages/destructive-gate/tests` 19 条断言）。
 - **不做「与相邻仓一致」的声明**：口径分别核验，差异见「与其它仓的关系」。
+- **`/tmp` 字面量是示例、不是承诺**：全仓 `git grep -n "/tmp" -- ':!README.md'` 现读 **8 行 / 8 个文件**——工具头部用法里的测试夹具（`--repo /tmp/x`：`tools/ci_checks.py:14`、`tools/check_review_due.py:22`、`tools/evidence_ratio.py:30`、`tools/gen_capability_index.py:27`、`tools/add_coverage_boundary.py:29`）、示例用例的清理命令（`examples/cm01/cases.json:64`）、能力页正文的做法说明（`capabilities/CM-21.md:26` 先 `/tmp` dry-run、`capabilities/CM-25.md:29` 的 `/var/tmp` 显式放行）。这些目录不随仓提供、跨机不保证可跑，按示例读；复跑就是上面那条命令（应得 8 行——新增字面量会先被本行说破，再决定改成可配置路径还是补说明）。
 
 ## 证据在哪
 
