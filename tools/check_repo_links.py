@@ -8,7 +8,8 @@
 
 退出码契约（2026-12-13 修正，原版只按断链判红，索引问题只打印不进退出码，
 导致 ci_checks 判红、本脚本判绿——独立复核抓到的硬矛盾，见台账 §17-P1.20）：
-  0=全通过；1=断链；2=死锚点；3=索引缺页/孤页；4=被检查的仓不存在（不许当成「零链接=通过」）。
+  0=全通过；1=断链；2=死锚点；3=索引缺页/孤页；4=被检查的仓不存在（不许当成「零链接=通过」）；
+  5=整仓一条相对链接都没有（空集合没有地板，同样不许当成通过；2026-12-15 迭代8 F2 补）。
 
 用法：
   python3 tools/check_repo_links.py                # 检查本仓
@@ -25,6 +26,9 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 ID_RE = re.compile(r"CM-\d+")
 HEAD_RE = re.compile(r"^#{1,6}\s+(.*)$")
 REMOTE_PREFIXES = ("http://", "https://", "mailto:")
+# 硬地板：链接集合为空时必须红，不许「无对象 → 0 处断链 → 通过」。
+# 教训：删光全部 Markdown 链接后 `links=0 broken=0` 仍 RC=0，闸门成了装饰品。
+MIN_LINKS = 1
 
 
 def _norm(s: str) -> str:
@@ -142,6 +146,10 @@ def main() -> int:
     _report_links(total, broken, dead)
     idx_issue = _report_index(root)
 
+    if total < MIN_LINKS:
+        print(f"FLOOR links={total} < 硬地板 {MIN_LINKS}：整仓没有一条相对链接可核，"
+              f"链接检查不作任何断言，不许算 PASS（删光链接也会落到这里）")
+        return 5
     if broken:
         return 1
     if dead:

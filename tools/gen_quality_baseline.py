@@ -19,9 +19,11 @@
                        来源与改动点见 tools/NOTICE.md）
 退出码：0=写盘成功/无漂移；1=漂移；2=质量工具不可用（此时不写盘，避免写出空基线冒充绿）
 
-漂移判据（2026-12-14 收紧）：**与基线逐键严格相等**才叫「无漂移」——
+漂移判据（2026-12-14 收紧；2026-12-15 迭代8 F5 补键集双向）：**与基线逐键严格相等**才叫「无漂移」——
 文件行数、每个函数的 length/nesting/ccn、裸 except 计数，任一上下变化都判红；
-键集也不同（基线有、仓里没有 / 仓里有、基线没有）判红；debt_totals 逐项严格相等。
+**键集双向严格相等**：顶层键、debt_totals 键、每个文件的指标键、每个函数的指标键，
+基线多一个未知键（手改/旧版残留）也红、实测多一个新键（新维度没进比对）也红，
+schema/roots 值不同同样红；debt_totals 逐项严格相等。
 要合法改变数字 → 跑一次 `make baseline` 让它成为一次可见的提交，而不是让闸门静默跟着走。
 """
 from __future__ import annotations
@@ -123,23 +125,52 @@ def drift_file(rel: str, data: dict, old: dict) -> list[str]:
         elif now is None:
             out.append(f"DRIFT {rel}: 基线里的函数 [{name}] 实测不存在（删/改名也要 make baseline）")
         else:
-            out += [f"DRIFT {rel}: {key}[{name}] {base.get(key)}->{now[key]}"
-                    for key in FUNC_KEYS if now[key] != base.get(key)]
+            out += [f"DRIFT {rel}: {key}[{name}] {base.get(key)}->{now.get(key)}"
+                    for key in FUNC_KEYS if now.get(key) != base.get(key)]
     if data["wide_except"] != old.get("wide_except"):
         out.append(f"DRIFT {rel}: wide_except {old.get('wide_except')}->{data['wide_except']}")
+    return out
+
+
+def _key_diff(label: str, now: dict, old: dict) -> list[str]:
+    """键集双向差：基线多一个（旧维度残留或手改）、实测多一个（新维度没进比对）都算漂移。"""
+    return [f"DRIFT {label} 键 [{k}] 基线里有、实测没有" for k in sorted(set(old) - set(now))] + [
+        f"DRIFT {label} 键 [{k}] 实测有、基线里没有（新维度必须记账，否则等于没比对）"
+        for k in sorted(set(now) - set(old))]
+
+
+def drift_keys(body: dict, base: dict) -> list[str]:
+    """结构键集严格相等：顶层、debt_totals、每个文件、每个函数——多一个键红、少一个键也红。
+
+    为什么单列这一道：只比对「已知键」时，基线里多出来的未知字段（例如手加的
+    unknown_metric）永远没人读，drift 恒 0，闸门对新维度完全失明（迭代8 F5 实证）。
+    """
+    out = _key_diff("顶层", body, base)
+    if base.get("schema") != body["schema"]:
+        out.append(f"DRIFT schema {base.get('schema')}->{body['schema']}")
+    if base.get("roots") != body["roots"]:
+        out.append(f"DRIFT roots {base.get('roots')}->{body['roots']}")
+    out += _key_diff("debt_totals", body["debt_totals"], base.get("debt_totals") or {})
+    now_files, base_files = body["files"], base.get("files") or {}
+    for rel in sorted(set(now_files) & set(base_files)):
+        data, old = now_files[rel], base_files[rel]
+        out += _key_diff(f"{rel} 指标", data, old)
+        for name in sorted(set(data["funcs"]) & set(old.get("funcs") or {})):
+            out += _key_diff(f"{rel} func[{name}] 指标", data["funcs"][name], old["funcs"][name])
     return out
 
 
 def drift_lines(body: dict, base: dict) -> list[str]:
     """当前实测 vs 已提交基线：返回漂移明细（空 = 无漂移）。
 
-    严格相等口径：文件集合、逐文件指标、函数集合、debt_totals 全部不许有差异。
-    少一行、多一行、删函数、加函数、总量变化——统统要跑一次 make baseline 记账。
+    严格相等口径：键集（顶层/总量/每文件/每函数）、文件集合、逐文件指标、函数集合、
+    总量全部不许有差异。少一行、多一行、删函数、加函数、加一个未知键——统统要跑一次
+    make baseline 记账。
     """
     qs = import_tool(tool_path())
     base_files = base.get("files") or {}
     now_files = body["files"]
-    out: list[str] = []
+    out: list[str] = drift_keys(body, base)
     for rel in sorted(now_files):
         data = now_files[rel]
         old = base_files.get(rel)

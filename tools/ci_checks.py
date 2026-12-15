@@ -106,11 +106,17 @@ def check_links(repo: str):
     dead = [l for l in out.splitlines() if l.strip().startswith("DEAD_ANCHOR")]
     idx_bad = [l for l in out.splitlines() if "missing_page" in l and "missing_page=[]" not in l]
     idx_bad += [l for l in out.splitlines() if "orphan_page" in l and "orphan_page=[]" not in l]
-    if rc not in (0, 1, 2, 3):
+    # 硬地板（rc=5）：链接集合为空 = 没核任何东西，不许落 PASS。引擎该打 FLOOR 行；
+    # 只给码不给行也要红——码与话不一致时宁可信更坏的那个。
+    floor = [l.strip() for l in out.splitlines() if l.strip().startswith("FLOOR")]
+    if rc == 5 and not floor:
+        floor = ["FLOOR links 引擎 rc=5 但没打出 FLOOR 行（码与话不一致，不许当 PASS）"]
+    if rc not in (0, 1, 2, 3, 5):
         idx_bad.append(f"ENGINE_ERROR check_repo_links rc={rc}")
-    row = ("links", "FAIL" if (broken or dead or idx_bad) else "PASS",
-           f"broken={len(broken)} dead_anchor={len(dead)} index_issues={len(idx_bad)}")
-    return row, broken, dead, idx_bad, out
+    bad = bool(broken or dead or idx_bad or floor)
+    row = ("links", "FAIL" if bad else "PASS",
+           f"broken={len(broken)} dead_anchor={len(dead)} index_issues={len(idx_bad)} floor={len(floor)}")
+    return row, broken, dead, idx_bad + floor, out
 
 
 def _anchor_blocking(out: str, rc: int, gf: set[tuple[str, str]]):

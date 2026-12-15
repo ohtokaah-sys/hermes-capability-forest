@@ -32,7 +32,7 @@
   - `skipped_internal=13`：带 `[内部]` 的 `packages/…` 锚点 13 条，跳过不核（**不是** 13+6=19 条都验过）；
   - `content_checked / content_warn / content_skipped`：其中带 `:N` 的 3 条另做「内容锚」——同一行括号里写的代码符号（如 `_is_enabled()`）须在目标行 ±2 行内出现，否则打 `WARN_CONTENT`（只警告、不判红，避免同一符号写在相邻段时误伤）；同行没写符号的计 `content_skipped`，**不算通过**。
   - 工作区路径 `<workspace>/…` 共 17 条、全部带 `[内部]`，只作线索、不做路径核对；`skills/`、`scripts/`、`cron/` 等路径同理，同属私有部署。计数按 `capabilities/*.md` 里的反引号锚点算（复算：`grep -o '<workspace>' capabilities/*.md | wc -l` 得 18，减去 1 处非反引号锚点得 17；那 1 处可用 `grep -n '<workspace>' capabilities/*.md | grep -v '\[内部\]'` 定位）。
-  复跑前置：`make anchors` 需同级克隆 `qing-plugins`（布局不同用 `make anchors QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对，需同级有 `hermes-progressive-disclosure` 的克隆——默认先按公开仓名 `../hermes-progressive-disclosure` 找，找不到再兼容本地旧副本名 `../pd-repo`，两者都没有才报错；目录名两者都不是时用 `make citations PD_REPO=/path/to/hermes-progressive-disclosure`。缺目录时两条命令都直接 FAIL + exit 1 并给出 clone 提示，不抛 traceback、不静默跳过。
+  复跑前置：`make anchors` 需同级克隆 `qing-plugins`（布局不同用 `make anchors QING_PLUGINS=/path/to/qing-plugins`）；`make citations` 属跨仓核对，需同级有 `hermes-progressive-disclosure` 的克隆——默认先按公开仓名 `../hermes-progressive-disclosure` 找，找不到再兼容本地旧副本名 `../pd-repo`，两者都没有才报错；目录名两者都不是时用 `make citations PD_REPO=/path/to/hermes-progressive-disclosure`。缺目录时两条命令都直接 FAIL 并给出 clone 提示（Makefile 配方 `exit 1`，`make` 自身把失败报成 **RC=2**——实测 `make anchors; echo RC=$?` 与 `make citations; echo RC=$?` 均为 2，不是 1），不抛 traceback、不静默跳过：不给 pass，也不冒充通过。
 
 ## 公开集与签字
 

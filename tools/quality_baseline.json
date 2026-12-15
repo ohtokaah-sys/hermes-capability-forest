@@ -43,7 +43,7 @@
       "wide_except": 0
     },
     "tests/test_checkers.py": {
-      "file_lines": 151,
+      "file_lines": 175,
       "funcs": {
         "AnchorPathsTest.test_internal_marks_are_skipped_and_counted": {
           "ccn": 1,
@@ -72,7 +72,12 @@
         },
         "CIChecksFloorTest.test_empty_capability_set_is_red": {
           "ccn": 1,
-          "length": 6,
+          "length": 10,
+          "nesting": 0
+        },
+        "CIChecksFloorTest.test_empty_link_set_is_red_in_ci": {
+          "ccn": 1,
+          "length": 9,
           "nesting": 0
         },
         "CIChecksFloorTest.test_normal_repo_still_green": {
@@ -88,6 +93,11 @@
         "RepoLinksTest.test_dead_anchor_is_red": {
           "ccn": 1,
           "length": 6,
+          "nesting": 0
+        },
+        "RepoLinksTest.test_empty_link_set_is_red": {
+          "ccn": 1,
+          "length": 9,
           "nesting": 0
         },
         "RepoLinksTest.test_index_count_vs_real_files_is_red": {
@@ -129,7 +139,7 @@
       "wide_except": 0
     },
     "tests/test_quality_baseline.py": {
-      "file_lines": 155,
+      "file_lines": 190,
       "funcs": {
         "QualityBaselineTest.edit": {
           "ccn": 4,
@@ -201,7 +211,22 @@
           "length": 5,
           "nesting": 1
         },
+        "QualityBaselineTest.test_unknown_baseline_key_is_red_then_green_after_restore": {
+          "ccn": 2,
+          "length": 16,
+          "nesting": 1
+        },
+        "QualityBaselineTest.test_unknown_per_file_metric_key_is_red": {
+          "ccn": 1,
+          "length": 11,
+          "nesting": 0
+        },
         "QualityBaselineTest.test_vendored_tool_has_no_absolute_path": {
+          "ccn": 2,
+          "length": 5,
+          "nesting": 1
+        },
+        "QualityBaselineTest.write_baseline": {
           "ccn": 2,
           "length": 5,
           "nesting": 1
@@ -276,12 +301,22 @@
       "wide_except": 0
     },
     "tests/test_suite_manifest.py": {
-      "file_lines": 39,
+      "file_lines": 59,
       "funcs": {
+        "SuiteManifestTest.count_cases": {
+          "ccn": 1,
+          "length": 4,
+          "nesting": 0
+        },
         "SuiteManifestTest.discovered": {
           "ccn": 2,
           "length": 2,
           "nesting": 0
+        },
+        "SuiteManifestTest.test_each_file_contributes_min_cases": {
+          "ccn": 3,
+          "length": 10,
+          "nesting": 2
         },
         "SuiteManifestTest.test_manifest_matches_disk": {
           "ccn": 1,
@@ -353,7 +388,7 @@
       "wide_except": 0
     },
     "tools/check_repo_links.py": {
-      "file_lines": 155,
+      "file_lines": 163,
       "funcs": {
         "_headings": {
           "ccn": 5,
@@ -396,15 +431,15 @@
           "nesting": 4
         },
         "main": {
-          "ccn": 5,
-          "length": 23,
+          "ccn": 6,
+          "length": 27,
           "nesting": 1
         }
       },
       "wide_except": 0
     },
     "tools/ci_checks.py": {
-      "file_lines": 232,
+      "file_lines": 238,
       "funcs": {
         "_anchor_blocking": {
           "ccn": 4,
@@ -442,8 +477,8 @@
           "nesting": 3
         },
         "check_links": {
-          "ccn": 6,
-          "length": 11,
+          "ccn": 9,
+          "length": 17,
           "nesting": 1
         },
         "check_sections": {
@@ -470,8 +505,13 @@
       "wide_except": 0
     },
     "tools/gen_quality_baseline.py": {
-      "file_lines": 182,
+      "file_lines": 213,
       "funcs": {
+        "_key_diff": {
+          "ccn": 1,
+          "length": 5,
+          "nesting": 0
+        },
         "die": {
           "ccn": 1,
           "length": 4,
@@ -482,9 +522,14 @@
           "length": 19,
           "nesting": 3
         },
+        "drift_keys": {
+          "ccn": 8,
+          "length": 19,
+          "nesting": 2
+        },
         "drift_lines": {
           "ccn": 8,
-          "length": 25,
+          "length": 26,
           "nesting": 2
         },
         "import_tool": {
@@ -516,7 +561,7 @@
       "wide_except": 0
     },
     "tools/quality_selfcheck.py": {
-      "file_lines": 311,
+      "file_lines": 312,
       "funcs": {
         "add_arguments": {
           "ccn": 1,
@@ -650,7 +695,7 @@
     },
     "max_file_lines": 600,
     "quality_selfcheck": "quality_selfcheck.py",
-    "recorded_at": "2026-12-15T07:41:36+08:00",
+    "recorded_at": "2026-12-15T09:53:22+08:00",
     "thresholds": "quality_thresholds.json",
     "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
     "tool": "tools/gen_quality_baseline.py"

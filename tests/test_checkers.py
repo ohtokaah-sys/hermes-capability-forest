@@ -128,6 +128,16 @@ class RepoLinksTest(TempCase):
         self.assertIn("REPO_MISSING", out)
         self.assertHumaneFailure(out)
 
+    def test_empty_link_set_is_red(self):
+        """删光全部 Markdown 链接 → 0 条链接 = 什么都没核，必须红（原版 links=0 仍 RC=0）。"""
+        _synth.write(os.path.join(self.repo, "capabilities", "CM-001.md"), _synth.page_text("CM-001"))
+        _synth.write(os.path.join(self.repo, "INDEX.md"),
+                     "# 夹具索引（无链接）\n\n| CM-001 | 夹具 | 1/1 | 人签 |\n")
+        rc, out = run_tool("check_repo_links.py", "--repo", self.repo)
+        self.assertEqual(rc, 5, out)
+        self.assertIn("links=0", out)
+        self.assertIn("FLOOR", out)
+
 
 class CIChecksFloorTest(TempCase):
     """tools/ci_checks.py 的硬地板：被检查集合为空必须红，不许「无对象 → 0 处不一致 → PASS」。"""
@@ -137,7 +147,21 @@ class CIChecksFloorTest(TempCase):
         _synth.write(os.path.join(self.repo, "INDEX.md"), "# 空索引\n")
         rc, out = run_tool("ci_checks.py", "--repo", self.repo, "--against", self.repo)
         self.assertNotEqual(rc, 0, out)                   # 曾经这里是 pass=3 fail=0 RC=0
-        self.assertIn("FLOOR", out)
+        # 断言**具体检查名**（fail 行前缀「FAIL sections」），不用泛化的 "FLOOR"：
+        # 泛化断言会被 links 地板/锚点地板的其他 FLOOR 行满足，把 `if len(pages) < MIN_PAGES`
+        # 改成 `if False` 也照样绿——那是假测试（迭代8 F2 实证）。
+        self.assertIn("FAIL sections FLOOR", out)
+        self.assertNotIn("PASS sections", out)
+
+    def test_empty_link_set_is_red_in_ci(self):
+        """仓里有能力页、索引也在，但一条相对链接都没有 → ci 的 links 行必须 FAIL（不许 0 对象算过）。"""
+        _synth.write(os.path.join(self.repo, "capabilities", "CM-001.md"), _synth.page_text("CM-001"))
+        _synth.write(os.path.join(self.repo, "INDEX.md"),
+                     "# 夹具索引（无链接）\n\n| CM-001 | 夹具 | 1/1 | 人签 |\n")
+        rc, out = run_tool("ci_checks.py", "--repo", self.repo, "--against", self.repo)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("FAIL links", out)
+        self.assertIn("FLOOR links=", out)
 
     def test_normal_repo_still_green(self):
         _synth.make_repo(self.repo, {"CM-001": {"anchors": ["packages/a.py:2"]}})

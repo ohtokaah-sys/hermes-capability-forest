@@ -150,6 +150,41 @@ class QualityBaselineTest(unittest.TestCase):
         self.assertNotIn("Traceback", out)
         self.assertIn("质量工具不可用", out)
 
+    def write_baseline(self, body: dict, text: str) -> None:
+        """按原文件的缩进风格写回基线（改坏一个键，不该顺带改掉整份格式）。"""
+        path = os.path.join(self.root, "tools", "quality_baseline.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(body, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+    def test_unknown_baseline_key_is_red_then_green_after_restore(self):
+        """基线里多一个未知键 → 必须红（原版只读已知键，drift 恒 0，对新维度完全失明）。
+
+        恢复原基线 → 必须重新绿：红不是靠「基线坏了」这种一次性的副作用换来的。
+        """
+        self.assertEqual(self.gen()[0], 0)
+        text, body = self.load()
+        body["unknown_metric"] = {"max_nesting_depth": 4}
+        self.write_baseline(body, text)
+        rc, out = self.gen("--check")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("DRIFT 顶层 键 [unknown_metric]", out)
+        with open(os.path.join(self.root, "tools", "quality_baseline.json"), "w", encoding="utf-8") as fh:
+            fh.write(text)                                   # 原样（含原始缩进）写回
+        rc, out = self.gen("--check")
+        self.assertEqual(rc, 0, out)
+
+    def test_unknown_per_file_metric_key_is_red(self):
+        """每文件的指标键集同样双向严格相等：多一个 unknown 键就红，不许静默忽略。"""
+        self.assertEqual(self.gen()[0], 0)
+        text, body = self.load()
+        rel = sorted(body["files"])[0]
+        body["files"][rel]["unknown_func_metric"] = 0
+        self.write_baseline(body, text)
+        rc, out = self.gen("--check")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("DRIFT", out)
+        self.assertIn("unknown_func_metric", out)
+
 
 if __name__ == "__main__":
     unittest.main()
