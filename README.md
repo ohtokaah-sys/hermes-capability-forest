@@ -1,9 +1,5 @@
 # hermes-capability-forest · 能力地图（证据层）
 
-> **证据可核验比例（命令产出，勿手抄）**：46 条能力中：公开可核验 3 条 / 仅内部证据 43 条（锚点级：不带 [内部] 的「- 证据：」行 9 条）。
-> 口径 = `python3 tools/evidence_ratio.py`（`make ci` 里同一道闸，数字漂了直接报红）：页面级——该页所有「- 证据：」行都含 `[内部]` ⇒ 仅内部证据，只要有一条不带 ⇒ 公开可核验。锚点级逐条清单见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md)：只收外部读者能自己复跑的锚点，核不到的单独列「缺口」并写明该补 `[内部]`。
-> **「公开可核验 3 条」是名义口径——别读成「这 3 页的全部主张都已公开证明」**：3 条 = 该页**至少有一条**公开锚点的页；页内其余主张可能仍记在缺口表里，靠「该补 `[内部]`」兜着。当前 `CM-31` 记 1 条缺口、`CM-40` 记 3 条缺口（`CM-01` 无缺口），逐条见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md) 缺口表；缺口行数现读：`python3 tools/evidence_ratio.py | grep '正表 .* 缺口 .* anchors_public'`。
-
 ## 这是什么
 
 每条能力一页，回答四个问题：
@@ -50,7 +46,11 @@ OK 摘要块闸：pages=46 blocks=46 max_chars=40（逐页 3 行，②片段全�
 
 ## 证据在哪
 
-- **结论行**：本页顶部「证据可核验比例」一行（命令产出，`make evidence` 逐字比对，手抄即红）。
+> **证据可核验比例（命令产出，勿手抄）**：46 条能力中：公开可核验 3 条 / 仅内部证据 43 条（锚点级：不带 [内部] 的「- 证据：」行 9 条）。
+> 口径 = `python3 tools/evidence_ratio.py`（`make ci` 里同一道闸，数字漂了直接报红）：页面级——该页所有「- 证据：」行都含 `[内部]` ⇒ 仅内部证据，只要有一条不带 ⇒ 公开可核验。锚点级逐条清单见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md)：只收外部读者能自己复跑的锚点，核不到的单独列「缺口」并写明该补 `[内部]`。
+> **「公开可核验 3 条」是名义口径——别读成「这 3 页的全部主张都已公开证明」**：3 条 = 该页**至少有一条**公开锚点的页；页内其余主张可能仍记在缺口表里，靠「该补 `[内部]`」兜着。当前 `CM-31` 记 1 条缺口、`CM-40` 记 3 条缺口（`CM-01` 无缺口），逐条见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md) 缺口表；缺口行数现读：`python3 tools/evidence_ratio.py | grep '正表 .* 缺口 .* anchors_public'`。
+
+- **结论行**：本节开头那块引用的第一行（命令产出，`make evidence` 逐字比对，手抄即红；`tools/evidence_ratio.py` 按全文找「条能力中：」这一行，所以放在本页哪一节都不影响闸——但只放这一处）。
 - **逐条清单**：[EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md)——正表 = 外部读者能自己复跑的锚点；缺口表 = 核不到的锚点 + 该补 `[内部]` 的去向，两表行数之和必须等于锚点级总数（`tools/evidence_ratio.py` 的行数等式闸）。
 - **机器可读**：`capabilities.index.json`（派生视图，`make index` 生成，`index-check` 验新鲜度）+ `capabilities.layers.json`（L0–L3 人工判定源）。
 - **全量闸**：`make ci`（锚点/链接/章节/证据比例）。
