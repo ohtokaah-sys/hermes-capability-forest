@@ -4,16 +4,6 @@
 > 口径 = `python3 tools/evidence_ratio.py`（`make ci` 里同一道闸，数字漂了直接报红）：页面级——该页所有「- 证据：」行都含 `[内部]` ⇒ 仅内部证据，只要有一条不带 ⇒ 公开可核验。锚点级逐条清单见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md)：只收外部读者能自己复跑的锚点，核不到的单独列「缺口」并写明该补 `[内部]`。
 > **「公开可核验 3 条」是名义口径——别读成「这 3 页的全部主张都已公开证明」**：3 条 = 该页**至少有一条**公开锚点的页；页内其余主张可能仍记在缺口表里，靠「该补 `[内部]`」兜着。当前 `CM-31` 记 1 条缺口、`CM-40` 记 3 条缺口（`CM-01` 无缺口），逐条见 [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md) 缺口表；缺口行数现读：`python3 tools/evidence_ratio.py | grep '正表 .* 缺口 .* anchors_public'`。
 
-> **脱敏声明（Desensitization notice）**：本仓是公开子集。可识别细节——家庭场景、客户行业、内网地址、模型与厂商型号、金额账目——已替换为类别描述，**能力条目一条未删**；每页顶部写明该页替换了什么。
-> **`[内部]` 标记**：证据锚点若属私有部署，写成 `[内部] 路径:行号（私有部署，不公开核验）`——保留结构，不指向可访问路径。凡是没有 `[内部]` 的路径，都可以在本仓或 `qing-plugins` 里直接核对。
-> **English**: this repository is a desensitized public subset. Identities, client industries, internal addresses and model names are replaced by categories; the capability set itself is not trimmed. Anchors marked `[内部]` belong to a private deployment and are not publicly verifiable.
->
-> **公开边界（四段式 · 与相邻仓口径分别核验，不宣称「一致」）**
-> **公开**：全部能力页的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。**页数不手抄**：以 `ls capabilities/*.md | wc -l` 为准。
-> **不公开**：私有部署的源码与配置、凭据、家庭与客户场景的可识别细节、内网地址与模型/厂商型号、金额账目。
-> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节/证据比例）、`make anchors`（对照 `qing-plugins` 核对非内部锚点，条数以回显 `anchors=` 为准）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
-> **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的页面只做过敏感词机械扫描、未逐页人读（页数以 INDEX.md 签字表的「机械」行计，见「公开集与签字」）。
-
 ## 这是什么
 
 每条能力一页，回答四个问题：
@@ -24,6 +14,55 @@
 4. **证据在哪**（文件/行号，或对应插件包）
 
 能力页不是功能清单，而是「这套系统凭什么可信」的底稿。
+
+## 5 分钟怎么跑
+
+```bash
+make ci               # 全套闸：单测 → 基线 → 索引新鲜度 → 页首摘要 → 复核时限 → Top10 → 证据比例 → 链接/章节/锚点
+make evidence         # 只跑「证据可核验比例 + 公开锚点清单」（逐条现读，报红就说明文案与实物漂了）
+make summaries-check  # 只跑页首「10 分钟」摘要块（每页恰好 3 行、每行 ≤40 字、②行片段须在本页正文出现）
+```
+
+期望末行（2026-12-15 实测；数字随页面增删变化，一律以命令回显为准，本页不写死）：
+
+```
+OK 文档声明与实际一致（grandfather 0 条，stale 0）                                  ← make ci 末行
+pass=3 fail=0 skip=0 of 3 checks                                                    ← make ci 的口径行（不是末行）
+OK evidence_ratio：比例行、正表、缺口表三者与仓库实物一致（含目标文件实物核对）        ← make evidence 末行
+OK 摘要块闸：pages=46 blocks=46 max_chars=40（逐页 3 行，②片段全部在本页正文出现）    ← make summaries-check 末行
+```
+
+单独克隆、没有同级 `qing-plugins` 时，锚点那一项按 `SKIP` 处理、**不计通过**（`pass=` 不会凑到 3）——实测回显与复跑命令只写在「单独克隆时怎么跑」一处。
+
+## 能干什么
+
+- **判断这套东西真假**：`INDEX.md` 目录表四列（`公开说明 / 公开实现 / 可跑用例 / 仅内部证据`）把每条能力的证据停在哪一层摆在明面上，缺口在数字里，不靠形容词。
+- **抄一条设计**：每页的 `pattern`（做法与判据）+「失败模式」两节可整段搬走，先读这两节再决定要不要看证据。
+- **迁移到别的 Agent**：每页「可移植性」+ `capabilities.layers.json` 的 L0–L3 层级，直接给出要替换的点清单。
+- **复跑校验**：`make ci` 一条命令把「文档声称 ↔ 仓库实物」压成红/绿；派生视图（`capabilities.index.json`、INDEX Top10）由脚本生成，`--check` 逐字节比对。
+
+## 不能干什么（先说清楚，再往下读）
+
+- **`[内部]` 锚点核不了**：指向私有部署，路径在公开仓里不存在；`make ci` 里按 `SKIP anchors` 跳过，**不计通过**（条数以 `make anchors` 回显为准）。
+- **本仓不证明「能力跑得通」**：`tests/` 里直接断言某条能力页判断的用例**仍为 0 条**；`make ci` 核的是摘要块／锚点／章节／索引一致，不是能力可用性。可跑用例只有 CM-01（本仓 `examples/cm01/run.sh` 10 条 accept/reject + 1 条失败关闭探针，末行 `SUMMARY cm01 pass=11 fail=0 of 11`；仓外 `quickstart/check.sh` 5 例 + `packages/destructive-gate/tests` 19 条断言）。
+- **不做「与相邻仓一致」的声明**：口径分别核验，差异见「与其它仓的关系」。
+
+## 证据在哪
+
+- **结论行**：本页顶部「证据可核验比例」一行（命令产出，`make evidence` 逐字比对，手抄即红）。
+- **逐条清单**：[EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md)——正表 = 外部读者能自己复跑的锚点；缺口表 = 核不到的锚点 + 该补 `[内部]` 的去向，两表行数之和必须等于锚点级总数（`tools/evidence_ratio.py` 的行数等式闸）。
+- **机器可读**：`capabilities.index.json`（派生视图，`make index` 生成，`index-check` 验新鲜度）+ `capabilities.layers.json`（L0–L3 人工判定源）。
+- **全量闸**：`make ci`（锚点/链接/章节/证据比例）。
+
+> **脱敏声明（Desensitization notice）**：本仓是公开子集。可识别细节——家庭场景、客户行业、内网地址、模型与厂商型号、金额账目——已替换为类别描述，**能力条目一条未删**；每页顶部写明该页替换了什么。
+> **`[内部]` 标记**：证据锚点若属私有部署，写成 `[内部] 路径:行号（私有部署，不公开核验）`——保留结构，不指向可访问路径。凡是没有 `[内部]` 的路径，都可以在本仓或 `qing-plugins` 里直接核对。
+> **English**: this repository is a desensitized public subset. Identities, client industries, internal addresses and model names are replaced by categories; the capability set itself is not trimmed. Anchors marked `[内部]` belong to a private deployment and are not publicly verifiable.
+>
+> **公开边界（四段式 · 与相邻仓口径分别核验，不宣称「一致」）**
+> **公开**：全部能力页的判据、失败模式、可移植性与证据锚点结构（脱敏后的文件名/行号）。**页数不手抄**：以 `ls capabilities/*.md | wc -l` 为准。
+> **不公开**：私有部署的源码与配置、凭据、家庭与客户场景的可识别细节、内网地址与模型/厂商型号、金额账目。
+> **可复现**：条目里的判断可以直接搬到自己 Agent 上；`make ci`（锚点/链接/章节/证据比例）、`make anchors`（对照 `qing-plugins` 核对非内部锚点，条数以回显 `anchors=` 为准）、`make citations`（核对同级 `hermes-progressive-disclosure` 的引用登记：默认先按这个公开仓名找，其次兼容本地别名 `pd-repo`）三条命令可复跑。
+> **不可复现**：`[内部]` 锚点指向的私有实现（路径在本机不存在，仓内不做路径核对）；标「机械」的页面只做过敏感词机械扫描、未逐页人读（页数以 INDEX.md 签字表的「机械」行计，见「公开集与签字」）。
 
 ## 怎么读
 
