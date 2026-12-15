@@ -1,4 +1,4 @@
-"""页首摘要块闸（tools/check_page_summaries.py）的行为契约：绿 / 五类红 / 不许 traceback。
+"""页首摘要块闸（tools/check_page_summaries.py）的行为契约：绿 / 六类红 / 不许 traceback。
 
 夹具全部由本文件在临时目录现造——不读本仓 `capabilities/`，否则本仓今天的样子会被编进测试
 （今天绿、删一页就假红，本仓坏了测试跟着坏）。
@@ -57,6 +57,20 @@ def make_repo(root: str, pages: dict) -> str:
     return root
 
 
+def _move_block(text: str, to_end: bool) -> str:
+    """把摘要块整块搬走：to_end=True → 页尾；False → 塞进第一个 `##` 小节里。"""
+    lines = text.split("\n")
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("**10 分钟**"))
+    block = lines[start:start + 3]
+    rest = lines[:start] + lines[start + 3:]
+    if to_end:
+        while rest and not rest[-1].strip():
+            rest.pop()
+        return "\n".join(rest + ["", *block, ""])
+    sec = next(i for i, ln in enumerate(rest) if ln.startswith("## "))
+    return "\n".join(rest[:sec + 1] + [""] + block + rest[sec + 1:])
+
+
 class PageSummaryGateTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -98,6 +112,22 @@ class PageSummaryGateTest(unittest.TestCase):
         text = page("CM-01", second=body)
         rc, out = self.check({"CM-01": text})
         self.assertEqual(0, rc, out)
+
+    # ---------- 红：规则 0 页首（迭代9 E7：闸不认「整页任意位置有个块」）----------
+    def test_block_moved_to_page_end_red_and_names_page(self):
+        """变异：整块搬到页尾 → 必须红并点名（旧闸在页尾也能过）。"""
+        text = _move_block(page("CM-01"), to_end=True)
+        rc, out = self.check({"CM-01": text})
+        self.assertEqual(1, rc, out)
+        self.assertIn("block_not_at_head CM-01.md", out)
+        self.assertIn("页首区", out)
+
+    def test_block_inside_first_section_red_and_names_page(self):
+        """变异：块塞进 `## 证据锚点` 小节里 → 同样不算页首。"""
+        text = _move_block(page("CM-01"), to_end=False)
+        rc, out = self.check({"CM-01": text})
+        self.assertEqual(1, rc, out)
+        self.assertIn("block_not_at_head CM-01.md", out)
 
     # ---------- 红：规则 1 缺块 ----------
     def test_missing_block_red_and_names_page(self):

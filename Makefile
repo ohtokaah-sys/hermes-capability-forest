@@ -54,8 +54,9 @@ top10:
 top10-check:
 	python3 tools/gen_index_top10.py --check
 
-# 页首 10 分钟摘要块硬闸：每页恰好 3 行、每行 ≤40 字、②行反引号片段须在本页正文逐字出现、
-# 页数与块数相等（页数现读 glob）。契约单测在 tests/test_page_summaries.py（五类变异必须红）。
+# 页首 10 分钟摘要块硬闸：块必须在页首（标题行之后、第一个 `##` 小节之前），每页恰好 3 行、
+# 每行 ≤40 字（= ①/②/③ 之后的正文，不含 `**10 分钟**：` 前缀与行首标记符）、②行反引号片段须在本页
+# 正文逐字出现、页数与块数相等（页数现读 glob）。契约单测在 tests/test_page_summaries.py（六类变异必须红）。
 summaries-check:
 	python3 tools/check_page_summaries.py
 

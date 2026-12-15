@@ -2,10 +2,13 @@
 """页首「10 分钟」摘要块的硬闸。
 
 口径（全部机械可判，不看语义）：
+  0. 摘要块必须在**页首**：第一个非空标题行（`# …`）之后、正文任何 `##`/`###` 小节之前。
+     块被搬到页尾、或塞进某个 `##` 小节里 → 红并点名（本闸不认「整页任意位置有个块」）。
   1. 每个能力页 `capabilities/CM-*.md` 必须恰好有一个摘要块；缺块 → 红并点名。
   2. 摘要块必须恰好 3 行（`**10 分钟**：①` / `②` / `③`），中间夹空行 → 红。
-  3. 任一行正文 > 40 字 → 红。**「字」= Unicode 字符数**（中文、标点、反引号各计 1），
-     不含 `**10 分钟**：` 前缀与行首 `①②③` 标记符——这三行本身是给人 10 秒扫的，宁可短。
+  3. 任一行正文 > 40 字 → 红。**「字」= Unicode 字符数**（中文、标点、反引号各计 1）；
+     「正文」= ①/②/③ 之后的正文，**不含** `**10 分钟**：` 前缀，也不含行首 `①②③` 标记符
+     及其后的空白——这三行本身是给人 10 秒扫的，宁可短。
   4. ②行里的每个反引号片段（路径/命令/符号）必须在本页正文逐字出现过；
      块内文字不算「正文」，否则自己引自己等于没核。找不到 → 红并列出「哪个片段、哪一页」。
      ②行允许不写反引号（例：`本页仅为方法论，无实现证据`）——那种情况本闸不判，由人读。
@@ -33,6 +36,8 @@ METHOD_ONLY = "本页仅为方法论，无实现证据"
 _START_RE = re.compile(r"^\s*" + re.escape(BLOCK_START) + r"\s*" + MARKERS[0] + r"\s*")
 _CONT_RE = re.compile(r"^\s*(" + "|".join(MARKERS[1:]) + r")\s*")
 _BQ_RE = re.compile(r"`([^`\n]+)`")
+_TITLE_RE = re.compile(r"^#{1,6}\s")     # 标题行（`# …`、`## …` 都算）
+_SECTION_RE = re.compile(r"^#{2,6}\s")   # 正文小节（`##` 及更深）
 
 
 class PageSummaryError(Exception):
@@ -49,6 +54,20 @@ def _content_of(line: str, index: int) -> str:
 def _find_blocks(lines):
     """返回 [(start_index, end_index)]，end 为块后的下一个下标（不含）。"""
     return [(i, i + 3) for i, ln in enumerate(lines) if _START_RE.match(ln)]
+
+
+def _head_region(lines):
+    """页首区 [start, end)：标题行之后、正文第一个 `##` 小节之前。
+
+    起始 = 第一个 `# …` 标题行的下一行（页面没标题行时退回第一行之后；
+    标题缺失属派生索引/章节闸的判据，本闸不重复判）。
+    终点 = 第一个 `##` 及更深小节的起始行（没有小节时取页尾）。
+    """
+    title = next((i for i, ln in enumerate(lines) if _TITLE_RE.match(ln)), None)
+    start = 0 if title is None else title + 1
+    end = next((i for i, ln in enumerate(lines)
+                if i >= start and _SECTION_RE.match(ln)), len(lines))
+    return start, end
 
 
 def _shape_issues(lines, start: int, name: str):
@@ -97,6 +116,13 @@ def check_page(path: str):
         return [("missing_block", name, "页首没有 `**10 分钟**：①` 摘要块")]
 
     issues = []
+    head_start, head_end = _head_region(lines)
+    if not any(head_start <= start and end <= head_end for start, end in blocks):
+        issues.append((
+            "block_not_at_head", name,
+            f"摘要块在第 {blocks[0][0] + 1} 行，不在页首区"
+            f"（须整块落在第 {head_start + 1}–{head_end} 行之间：标题行之后、正文第一个 `##` 小节之前）",
+        ))
     if len(blocks) > 1:
         issues.append(("duplicate_block", name, f"有 {len(blocks)} 个摘要块，只允许 1 个"))
     for start, end in blocks:
@@ -144,7 +170,7 @@ def main(argv=None) -> int:
         print(f"FAIL {kind} {name}: {detail}")
     if issues:
         print(f"FAIL 摘要块闸：pages={len(pages)} issues={len(issues)}"
-              f"（口径：3 行 / 每行 ≤{MAX_CHARS} 字 / ②片段须在正文逐字出现）")
+              f"（口径：页首 / 3 行 / 每行 ≤{MAX_CHARS} 字 / ②片段须在正文逐字出现）")
         return 1
 
     print(f"OK 摘要块闸：pages={len(pages)} blocks={len(pages)}"
