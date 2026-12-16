@@ -34,7 +34,7 @@ When the repo is cloned on its own with no sibling `qing-plugins`, the anchor it
 
 ## What it can do
 
-- **Judge whether this stuff is real**: the four columns of the catalogue table in `INDEX.md` (`public description / public implementation / runnable example / internal evidence`) put on the table the layer at which each capability's evidence stops; the gaps are in the numbers, not in adjectives.
+- **Judge whether this stuff is real**: the four columns of the catalogue table in `INDEX.md` (`公开说明 / 公开实现 / 可跑用例 / 内部证据` — the exact column names in `INDEX.md`) put on the table the layer at which each capability's evidence stops; the gaps are in the numbers, not in adjectives.
 - **Copy one design**: each page's `pattern` section (practice and its enforcement rules) plus its "failure modes" section can be lifted wholesale — read those two first, then decide whether the evidence is worth reading.
 - **Move it to another Agent**: the "portability" section on each page plus the L0–L3 layers in `capabilities.layers.json` give you the list of points to replace, directly.
 - **Re-run the check**: one `make ci` collapses "what the docs claim ↔ what the repo actually holds" into red/green; the derived views (`capabilities.index.json`, the INDEX Top10) are script-generated, and `--check` compares them byte for byte.
