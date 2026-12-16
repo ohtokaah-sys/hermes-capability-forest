@@ -1,5 +1,7 @@
 # hermes-capability-forest · 能力地图（证据层）
 
+> **English version**: [`README.en.md`](README.en.md)（全文英译；中文为准）
+
 ## 这是什么
 
 每条能力一页，回答四个问题：
