@@ -981,9 +981,31 @@
       },
       "title": "持续改进方法论（continuous-improvement）",
       "tracking": "SKILL v1.29.5（domain=设计与方法，type=hybrid，status=active）；2026-12-12 补录"
+    },
+    {
+      "depth_points": {
+        "landed": 10,
+        "total": 11
+      },
+      "evidence": {
+        "internal_anchors": 25,
+        "public_anchors": 0
+      },
+      "id": "CM-47",
+      "layer": "L2",
+      "owner": "本仓维护者",
+      "review_due": "2027-06-13",
+      "sign": "机械",
+      "snapshot": "补录（2026-12-19；附一组 40 文件三臂对照实验）",
+      "status_lines": {
+        "已落地": 10,
+        "未实现（仅构思）": 1
+      },
+      "title": "代码审查流水线（multi-model review with anti-false-green gates）",
+      "tracking": "CR-01（本页自编，不与私有看板编号对应）"
     }
   ],
-  "count": 46,
+  "count": 47,
   "generator": "tools/gen_capability_index.py",
   "schema": "capability-index/v1",
   "sources": {
@@ -993,17 +1015,17 @@
   },
   "totals": {
     "depth_points": {
-      "landed": 367,
-      "total": 387
+      "landed": 377,
+      "total": 398
     },
     "evidence": {
-      "internal_anchors": 521,
+      "internal_anchors": 546,
       "public_anchors": 6
     },
     "layers": {
       "L0": 7,
       "L1": 7,
-      "L2": 15,
+      "L2": 16,
       "L3": 17
     },
     "sign_unknown": 0
