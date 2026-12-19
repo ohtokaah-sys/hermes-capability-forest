@@ -1445,7 +1445,7 @@
     },
     "max_file_lines": 600,
     "quality_selfcheck": "quality_selfcheck.py",
-    "recorded_at": "2026-12-19T23:24:50+08:00",
+    "recorded_at": "2026-12-19T23:42:27+08:00",
     "thresholds": "quality_thresholds.json",
     "thresholds_sha256": "bb4aad4603c3abb70d67aef61798c68144a5d672f2dd696eae55de98ba79e335",
     "tool": "tools/gen_quality_baseline.py"
