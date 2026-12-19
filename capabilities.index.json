@@ -984,11 +984,11 @@
     },
     {
       "depth_points": {
-        "landed": 10,
-        "total": 11
+        "landed": 11,
+        "total": 12
       },
       "evidence": {
-        "internal_anchors": 26,
+        "internal_anchors": 27,
         "public_anchors": 0
       },
       "id": "CM-47",
@@ -998,7 +998,7 @@
       "sign": "机械",
       "snapshot": "补录（2026-12-19；附一组 40 文件三臂对照实验）",
       "status_lines": {
-        "已落地": 10,
+        "已落地": 11,
         "未实现（仅构思）": 1
       },
       "title": "代码审查流水线（multi-model review with anti-false-green gates）",
@@ -1015,11 +1015,11 @@
   },
   "totals": {
     "depth_points": {
-      "landed": 377,
-      "total": 398
+      "landed": 378,
+      "total": 399
     },
     "evidence": {
-      "internal_anchors": 547,
+      "internal_anchors": 548,
       "public_anchors": 6
     },
     "layers": {
