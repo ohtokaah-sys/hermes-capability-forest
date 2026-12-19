@@ -988,7 +988,7 @@
         "total": 11
       },
       "evidence": {
-        "internal_anchors": 25,
+        "internal_anchors": 26,
         "public_anchors": 0
       },
       "id": "CM-47",
@@ -1019,7 +1019,7 @@
       "total": 398
     },
     "evidence": {
-      "internal_anchors": 546,
+      "internal_anchors": 547,
       "public_anchors": 6
     },
     "layers": {

@@ -59,7 +59,7 @@
 | 7 | CM-37 | 按档建库检索 | L1 | 11/13 | 0 | 17 |
 | 8 | CM-41 | 家人语气注入 | L2 | 11/12 | 0 | 16 |
 | 9 | CM-06 | 情报分析 | L0 | 11/11 | 0 | 14 |
-| 10 | CM-47 | 代码审查流水线（multi-model review with anti-false-green gates） | L2 | 10/11 | 0 | 25 |
+| 10 | CM-47 | 代码审查流水线（multi-model review with anti-false-green gates） | L2 | 10/11 | 0 | 26 |
 
 一句话读法：47 页里公开锚点一共 6 个，且全在 `CM-01` —— 其余页的「可核性」只能靠本仓 `tests/` 断言与仓外可跑引用补（见 `make ci` 与各页 `## 证据锚点`）。
 <!-- TOP10:END -->
