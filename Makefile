@@ -4,7 +4,7 @@
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
 #   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
-.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check review-due review-due-check top10 top10-check evidence evidence-check
+.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check review-due review-due-check review-due-rotation-check review-due-rotation-selftest top10 top10-check evidence evidence-check
 
 QING_PLUGINS ?= ../qing-plugins
 # PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
@@ -13,7 +13,7 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 # 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
-ci: test baseline-check index-check summaries-check review-due-check top10-check evidence-check
+ci: test baseline-check index-check summaries-check review-due-check review-due-rotation-check top10-check evidence-check
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -79,6 +79,14 @@ review-due-check:
 
 review-due:
 	python3 tools/check_review_due.py
+
+# 复核轮换闸（2026-12-25 裁决）：TODAY 写死保可复现，但 REVIEW_ROTATE_ON 到期必须人工复核，不许静默过期
+# 契约单测 tests/test_review_due_rotation.py（到期红/未到期绿/常量不自洽红）
+review-due-rotation-check:
+	python3 tools/check_review_due_rotation.py
+
+review-due-rotation-selftest:
+	python3 tools/check_review_due_rotation.py --selftest
 
 # 索引新鲜度：重生成后与已提交版本逐字节比对（含键序、缩进、无 BOM），漂移即红；
 # 未纳入版本管理也算红——派生视图只留在工作区等于没提交
