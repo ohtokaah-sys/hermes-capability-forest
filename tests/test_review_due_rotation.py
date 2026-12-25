@@ -1,4 +1,4 @@
-"""复核轮换闸（AUD-20261225-04）契约测试：到期必红、未到期必绿、常量不自洽必红。"""
+"""复核轮换闸契约测试：到期必红、未到期必绿、常量不自洽必红。"""
 from __future__ import annotations
 
 import importlib.util

@@ -80,7 +80,7 @@ review-due-check:
 review-due:
 	python3 tools/check_review_due.py
 
-# 复核轮换闸（2026-12-25 裁决）：TODAY 写死保可复现，但 REVIEW_ROTATE_ON 到期必须人工复核，不许静默过期
+# 复核轮换闸：TODAY 写死保可复现，但 REVIEW_ROTATE_ON 到期必须人工复核，不许静默过期
 # 契约单测 tests/test_review_due_rotation.py（到期红/未到期绿/常量不自洽红）
 review-due-rotation-check:
 	python3 tools/check_review_due_rotation.py

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""复核轮换闸（AUD-20261225-04）：TODAY 写死保可复现，但冻结日不许静默过期。
+"""复核轮换闸：TODAY 写死保可复现，但冻结日不许静默过期。
 
 机制：
-  - TODAY（tools/check_review_due.py）= 写死的比较日，保判据可复现（裁决：可保留写死）
+  - TODAY（tools/check_review_due.py）= 写死的比较日，保判据可复现
   - REVIEW_ROTATE_ON = 复核到期日；真时钟过了它 → 本闸红（exit 1），必须人工复核轮换
   - --today YYYY-MM-DD：注入日期（夹具/模拟）
   - --selftest：三种模拟日期自检（未到期/已到期/常量不自洽）

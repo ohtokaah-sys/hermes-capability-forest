@@ -36,7 +36,7 @@ DUE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # 写死比较日（不读系统时钟，见模块 docstring）
 TODAY = "2026-12-15"
-# 轮换/复核机制（2026-12-25 裁决）：TODAY 写死只为判据可复现，不等于永远有效。
+# 轮换/复核机制：TODAY 写死只为判据可复现，不等于永远有效。
 # REVIEW_ROTATE_ON 到期后必须人工复核（更新 TODAY / review_due 口径）；
 # 到期由 tools/check_review_due_rotation.py 用真时钟判红，不许静默过期。
 REVIEW_ROTATE_ON = "2027-06-15"
