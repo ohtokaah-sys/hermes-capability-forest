@@ -1003,9 +1003,135 @@
       },
       "title": "代码审查流水线（multi-model review with anti-false-green gates）",
       "tracking": "CR-01（本页自编，不与私有看板编号对应）"
+    },
+    {
+      "depth_points": {
+        "landed": 10,
+        "total": 10
+      },
+      "evidence": {
+        "internal_anchors": 18,
+        "public_anchors": 0
+      },
+      "id": "CM-48",
+      "layer": "L2",
+      "owner": "本仓维护者",
+      "review_due": "2027-06-13",
+      "sign": "小D（代杨旸，2026-12-25）",
+      "snapshot": "补页（2026-12-25；看板编排与回执簇）",
+      "status_lines": {
+        "已落地": 10
+      },
+      "title": "任务看板编排（开卡派活与收卡）",
+      "tracking": "SKILL kanban-orchestrator（domain=devops）+ kanban-worker-orchestration；4 个看板门禁 hook"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 13,
+        "public_anchors": 0
+      },
+      "id": "CM-49",
+      "layer": "L1",
+      "owner": "本仓维护者",
+      "review_due": "2027-06-13",
+      "sign": "小D（代杨旸，2026-12-25）",
+      "snapshot": "补页（2026-12-25；交付物只读审计簇）",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "交付物只读审计（audit-v2）",
+      "tracking": "SKILL deliverable-audit（audit-v2）+ deliverable-verification + cross-source-evidence-audit"
+    },
+    {
+      "depth_points": {
+        "landed": 6,
+        "total": 6
+      },
+      "evidence": {
+        "internal_anchors": 11,
+        "public_anchors": 0
+      },
+      "id": "CM-50",
+      "layer": "L2",
+      "owner": "本仓维护者",
+      "review_due": "2027-06-13",
+      "sign": "小D（代杨旸，2026-12-25）",
+      "snapshot": "补页（2026-12-25；检索评测与索引回归簇）",
+      "status_lines": {
+        "已落地": 6
+      },
+      "title": "检索评测与索引回归（双标注打分 + 周度回归）",
+      "tracking": "SKILL retrieval-evaluation + hybrid-retrieval-upgrade；2 条定时任务"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 9
+      },
+      "evidence": {
+        "internal_anchors": 18,
+        "public_anchors": 0
+      },
+      "id": "CM-51",
+      "layer": "L2",
+      "owner": "本仓维护者",
+      "review_due": "2027-06-13",
+      "sign": "小D（代杨旸，2026-12-25）",
+      "snapshot": "补页（2026-12-25；静默降级审计簇）",
+      "status_lines": {
+        "已落地": 9
+      },
+      "title": "静默降级审计（零告警失效 + 每日机械巡检）",
+      "tracking": "SKILL silent-degradation-audit + 6 条审计/巡检定时任务"
+    },
+    {
+      "depth_points": {
+        "landed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "internal_anchors": 13,
+        "public_anchors": 0
+      },
+      "id": "CM-52",
+      "layer": "L0",
+      "owner": "本仓维护者",
+      "review_due": "2027-06-13",
+      "sign": "小D（代杨旸，2026-12-25）",
+      "snapshot": "补页（2026-12-25；演示材料分析簇）",
+      "status_lines": {
+        "已落地": 7
+      },
+      "title": "演示材料系统化分析（精读 / 轻量双档）",
+      "tracking": "SKILL ppt-systematic-analysis（精读）+ 上游原版 + deck-analysis（轻量）"
+    },
+    {
+      "depth_points": {
+        "landed": 9,
+        "total": 9
+      },
+      "evidence": {
+        "internal_anchors": 17,
+        "public_anchors": 0
+      },
+      "id": "CM-53",
+      "layer": "L3",
+      "owner": "本仓维护者",
+      "review_due": "2027-03-10",
+      "sign": "小D（代杨旸，2026-12-25）",
+      "snapshot": "补页（2026-12-25；远端服务运维簇）",
+      "status_lines": {
+        "已落地": 9
+      },
+      "title": "远端服务就地打补丁（唯一入口 + 回退计划）",
+      "tracking": "SKILL remote-service-patch-deploy + live-service-audit + posix-permission-isolation + windows-disk-space-audit"
     }
   ],
-  "count": 47,
+  "count": 53,
   "generator": "tools/gen_capability_index.py",
   "schema": "capability-index/v1",
   "sources": {
@@ -1015,18 +1141,18 @@
   },
   "totals": {
     "depth_points": {
-      "landed": 380,
-      "total": 401
+      "landed": 428,
+      "total": 449
     },
     "evidence": {
-      "internal_anchors": 550,
+      "internal_anchors": 640,
       "public_anchors": 6
     },
     "layers": {
-      "L0": 7,
-      "L1": 7,
-      "L2": 16,
-      "L3": 17
+      "L0": 8,
+      "L1": 8,
+      "L2": 19,
+      "L3": 18
     },
     "sign_unknown": 0
   }
