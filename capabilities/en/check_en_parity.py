@@ -15,8 +15,8 @@
 放在 capabilities/en/ 而不是 tools/：本线硬约束是不动 tools/tests/CI。
 
 边界（写在这里免得以后有人误会）：
-  1. **本工具不在 CI 内**。Makefile 的 `ci` 目标不调用它，`make ci` 全绿也不代表英文页齐；
-     改过英文页必须手动跑 `python3 capabilities/en/check_en_parity.py`。要接进 CI 属于改 CI，须单独授权。
+  1. **本工具已接入 `make ci`**（`en-parity-check` 目标）：`make ci` 会调用它，英文页漂移即红；
+     改动英文页后也可单独跑 `python3 capabilities/en/check_en_parity.py` 定位。
   2. **判据①与②按设计排除页面首行 `# CM-XX · 标题`**。因此只是标题行里的编号漂移
      （例如把 CM-04 改成 CM-11）不会被本工具抓到；标题编号一致性靠人眼或另设检查。
   3. 判据②是「数字串多重集」，不是逐行比对：同一页内数字总数与取值必须一致，

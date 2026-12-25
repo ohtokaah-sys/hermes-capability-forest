@@ -4,7 +4,7 @@
 # 跨仓前置（克隆布局不同时用变量覆盖，缺省按同级目录）：
 #   QING_PLUGINS  锚点核对的目标仓（默认 ../qing-plugins）
 #   PD_REPO       引用锚点核对的目标仓（默认先找 ../hermes-progressive-disclosure，没有再兼容本地旧副本名 ../pd-repo）
-.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check review-due review-due-check review-due-rotation-check review-due-rotation-selftest top10 top10-check evidence evidence-check
+.PHONY: ci strict anchors links citations selftest test baseline baseline-check index index-check summaries-check review-due review-due-check review-due-rotation-check review-due-rotation-selftest top10 top10-check en-parity-check evidence evidence-check
 
 QING_PLUGINS ?= ../qing-plugins
 # PD_REPO 兜底解析：公开仓名优先（对外克隆的就是这个名字），其次本机旧工作副本别名 pd-repo。
@@ -13,7 +13,7 @@ PD_REPO ?= $(shell [ -d ../hermes-progressive-disclosure ] && echo ../hermes-pro
 
 # 记账模式（存量走 tools/anchor_grandfather.txt；当前为空，即严格=记账）
 # 先跑 test：它真跑三个检查器的绿/红/缺目标三态，证明判定引擎本身没坏，再谈仓库内容绿不绿。
-ci: test baseline-check index-check summaries-check review-due-check review-due-rotation-check top10-check evidence-check
+ci: test baseline-check index-check summaries-check review-due-check review-due-rotation-check top10-check en-parity-check evidence-check
 	@if [ -d "$(QING_PLUGINS)" ]; then \
 		python3 tools/ci_checks.py --against "$(QING_PLUGINS)" --grandfather tools/anchor_grandfather.txt; \
 	else \
@@ -21,6 +21,11 @@ ci: test baseline-check index-check summaries-check review-due-check review-due-
 		echo "  ⇒ 本仓内检查（链接/章节结构）照常执行；锚点核对需同级 qing-plugins，或用 QING_PLUGINS=/path 指定。"; \
 		python3 tools/ci_checks.py --against . --skip-anchors --grandfather tools/anchor_grandfather.txt; \
 	fi
+
+# 中英能力页逐页机械比对（小节数/数字多重集/[内部]/状态值/首行链接）；EN 漂移即红。
+# 契约：capabilities/en/check_en_parity.py。
+en-parity-check:
+	python3 capabilities/en/check_en_parity.py
 
 # 证据可核验比例（游宝才/刘勇/崔远涛 2026-12-15 同一条：「证据 94%+ 是 [内部]，
 # 外部读者核不了」）：页面级 + 锚点级两个数全部现读，README/INDEX 顶部那行逐字比对，

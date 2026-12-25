@@ -47,7 +47,7 @@ Clone it and run these; no internal environment of ours is needed (`make ci` say
 
 The **one** line of numbers that the gate compares verbatim (copy it by hand and `make evidence` goes red):
 
-> **证据可核验比例（命令产出，勿手抄）**：47 条能力中：公开可核验 3 条 / 仅内部证据 44 条（锚点级：不带 [内部] 的「- 证据：」行 9 条）。
+> **证据可核验比例（命令产出，勿手抄）**：53 条能力中：公开可核验 3 条 / 仅内部证据 50 条（锚点级：不带 [内部] 的「- 证据：」行 9 条）。
 
 Read "3 publicly verifiable" as a nominal figure: a page counts if it carries **at least one** public anchor, not if every claim on it is public; the gaps are listed per item in [EVIDENCE_PUBLIC.md](EVIDENCE_PUBLIC.md).
 
