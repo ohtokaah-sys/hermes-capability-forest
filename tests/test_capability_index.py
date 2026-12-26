@@ -193,7 +193,7 @@ class CapabilityIndexTest(unittest.TestCase):
         self.assertNotEqual(rc, 0, out)
         self.assertIn("缺一句判据", out)
 
-    # —— 复核责任人 / 复核时限：缺字段即红，不许默认值兜底（崔远涛 2026-12-15 §5.6）——
+    # —— 复核责任人 / 复核时限：缺字段即红，不许默认值兜底（同行评审 2026-12-15 §5.6）——
     def test_missing_owner_fails_and_names_id(self):
         make_page(self.root, "CM-01", "甲", ["已落地"])
         del self.layers["CM-01"]["owner"]

@@ -27,7 +27,7 @@ ci: test baseline-check index-check summaries-check review-due-check review-due-
 en-parity-check:
 	python3 capabilities/en/check_en_parity.py
 
-# 证据可核验比例（游宝才/刘勇/崔远涛 2026-12-15 同一条：「证据 94%+ 是 [内部]，
+# 证据可核验比例（三方同行评审 2026-12-15 同一条：「证据 94%+ 是 [内部]，
 # 外部读者核不了」）：页面级 + 锚点级两个数全部现读，README/INDEX 顶部那行逐字比对，
 # 手抄或页面增删后没更新文案都在这里报红；EVIDENCE_PUBLIC.md 正表+缺口表必须正好
 # 覆盖所有非 [内部] 锚点，且正表每行要能在公开仓（本仓 / QING_PLUGINS）核到实物。
@@ -76,7 +76,7 @@ top10-check:
 summaries-check:
 	python3 tools/check_page_summaries.py
 
-# 复核时限闸（崔远涛 2026-12-15 评审 §5.6）：layers 里每条必须有 owner + review_due，
+# 复核时限闸（同行评审 2026-12-15 §5.6）：layers 里每条必须有 owner + review_due，
 # review_due 用**写死的比较日 2026-12-15**（不读系统时钟，红绿可复现）判过期；L3 ≤90 天、L0–L2 ≤180 天。
 # 输出「过期 N 条 + id 列表」，任一超期/缺字段即 exit 1。契约单测在 tests/test_review_due.py。
 review-due-check:

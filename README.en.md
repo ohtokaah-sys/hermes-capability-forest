@@ -41,7 +41,7 @@ When the repo is cloned on its own with no sibling `qing-plugins`, the anchor it
 
 Clone it and run these; no internal environment of ours is needed (`make ci` says `SKIP` when a sibling repo is missing, and a `SKIP` does not count as a pass):
 
-1. `make ci` — every gate in one run; last line `pass=N fail=0`. Also `make test`: currently `Ran 88 tests ... OK`.
+1. `make ci` — every gate in one run; last line `OK 文档声明与实际一致（grandfather 0 条，stale 0）` (the `pass=N fail=0` line is second to last). Also `make test`: currently `Ran 92 tests ... OK`.
 2. `make anchors` — every evidence anchor checked against the upstream public repo; currently `anchors=6 hit=6 missing=0`.
 3. `make citations` — every outward citation checked against the public registry; currently `citations=7 fail=0`.
 

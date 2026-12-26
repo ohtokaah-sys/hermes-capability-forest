@@ -41,7 +41,7 @@ OK 摘要块闸：pages=<现读> blocks=<现读> max_chars=40（逐页 3 行，�
 
 三条命令，clone 下来就能跑，不需要我们的任何内部环境（缺同级仓时会写明 `SKIP`，且 `SKIP` 不计通过）：
 
-1. `make ci` —— 全部门禁一次跑完，末行 `pass=N fail=0`；另跑 `make test`，当前回显 `Ran 88 tests ... OK`。
+1. `make ci` —— 全部门禁一次跑完，末行 `OK 文档声明与实际一致（grandfather 0 条，stale 0）`（`pass=N fail=0` 是倒数第二行）；另跑 `make test`，当前回显 `Ran 92 tests ... OK`。
 2. `make anchors` —— 每页证据锚点逐条对到上游公开仓，当前回显 `anchors=6 hit=6 missing=0`。
 3. `make citations` —— 对外引用逐条对到公开登记表，当前回显 `citations=7 fail=0`。
 
